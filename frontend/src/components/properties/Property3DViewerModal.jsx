@@ -4,34 +4,44 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
   X, Compass, Home, Eye, Sun, Moon, Sunrise, Maximize2, Minimize2,
   RotateCw, ZoomIn, ZoomOut, Layers, MapPin, Building,
-  ArrowUp, ArrowDown, ArrowLeft, ArrowRight, RotateCcw
+  ArrowUp, ArrowDown, ArrowLeft, ArrowRight, RotateCcw, CheckCircle2
 } from 'lucide-react';
+import {
+  detectPropertyArchetype,
+  buildPenthouseModel,
+  buildVillaModel,
+  buildIndependentHouseModel,
+  buildPlotModel,
+  buildCommercialModel,
+  buildHeritageModel
+} from '../../utils/threeArchitectures';
 
 /**
  * Procedural 3D Architectural Digital Twin & Immersive Walkthrough Viewer
- * Features:
- * 1. Full Exterior & Surroundings (Lawn, Driveway, Pool, Trees, Fencing, Lighting)
- * 2. Dollhouse Mode (Roof removed, 3D Floorplan visible)
- * 3. Immersive First-Person Walk Inside House:
- *    - Real-time Cursor Look & Movement: View smoothly turns and tracks as mouse moves
- *    - Click & Drag 360° Free Look
- *    - Click Floor to Walk / Teleport with animated ripple beacon
- *    - WASD & Arrow Keys walking navigation
- *    - On-screen Virtual Walking D-Pad for one-click navigation
- *    - 3D Interactive Room Waypoint Markers on floor
- * 4. Day / Sunset / Night Lighting with Real-Time Glowing Interior Lights
- * 5. Smooth Cinematic Transitions between Exterior, Dollhouse, and Rooms
+ * Dynamically constructs unique architectural models matching each property's archetype:
+ * - Penthouse / Sky Duplex / High-Rise Apartment
+ * - Luxury Waterfront / Estate Villa
+ * - G+1 Independent House / Compound Home
+ * - Plotted Development / Land Parcel with Cadastral Survey Demarcations
+ * - Commercial Executive Floor
+ * - Historic Colonial Estate
+ * 
+ * Includes photorealistic procedural PBR canvas textures (Carrara marble, hardwood planks,
+ * porcelain tiles, travertine panels, natural lawn grass, asphalt roads, terracotta tiles,
+ * woven fabrics, ripple water normals) and smooth first-person cursor look and walk.
  */
 export default function Property3DViewerModal({ property, isOpen, onClose }) {
   const mountRef = useRef(null);
 
   // Viewer State
   const [viewMode, setViewMode] = useState('exterior'); // 'exterior' | 'dollhouse' | 'interior'
-  const [activeRoom, setActiveRoom] = useState('living'); // 'living' | 'kitchen' | 'bedroom' | 'terrace' | 'pool'
+  const [activeRoom, setActiveRoom] = useState('living');
   const [timeOfDay, setTimeOfDay] = useState('day'); // 'day' | 'sunset' | 'night'
   const [autoRotate, setAutoRotate] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [walkNotice, setWalkNotice] = useState('Move cursor to look around · Click floor or use arrows to walk');
+  const [activeArchetype, setActiveArchetype] = useState('villa');
+  const [activeWaypoints, setActiveWaypoints] = useState([]);
 
   // References for Three.js engine
   const sceneRef = useRef(null);
@@ -46,9 +56,12 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
   const sunLightRef = useRef(null);
   const ambientLightRef = useRef(null);
   const poolLightRef = useRef(null);
+  const waterMeshRef = useRef(null);
   const floorMeshListRef = useRef([]);
   const waypointMeshListRef = useRef([]);
   const clickRippleRef = useRef(null);
+  const boundsRef = useRef({ minX: -15, maxX: 15, minZ: -15, maxZ: 15 });
+  const roomCoordsRef = useRef({});
 
   // Walk Engine & First-Person Camera State
   const viewModeRef = useRef('exterior');
@@ -67,17 +80,6 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
   const lastMousePos = useRef({ x: 0, y: 0 });
   const keysDown = useRef({});
 
-  // Room Coordinates Presets
-  const ROOM_COORDINATES = {
-    exterior: { pos: new THREE.Vector3(26, 18, 30), lookAt: new THREE.Vector3(0, 3, 0), yaw: -Math.PI * 0.7, pitch: 0 },
-    dollhouse: { pos: new THREE.Vector3(0, 28, 22), lookAt: new THREE.Vector3(0, 2, 0), yaw: 0, pitch: -0.6 },
-    living: { pos: new THREE.Vector3(-4.5, 2.9, 3.2), lookAt: new THREE.Vector3(-2.0, 2.7, -0.5), yaw: -Math.PI * 0.75, pitch: 0 },
-    kitchen: { pos: new THREE.Vector3(4.5, 2.9, 3.2), lookAt: new THREE.Vector3(3.5, 2.7, -1.5), yaw: -Math.PI * 0.85, pitch: 0 },
-    bedroom: { pos: new THREE.Vector3(-4.8, 2.9, -4.5), lookAt: new THREE.Vector3(-4.8, 2.7, -7.0), yaw: -Math.PI * 0.95, pitch: 0 },
-    terrace: { pos: new THREE.Vector3(0, 7.5, 8.5), lookAt: new THREE.Vector3(0, 6.8, 14.0), yaw: 0, pitch: -0.05 },
-    pool: { pos: new THREE.Vector3(-14.0, 2.2, 5.0), lookAt: new THREE.Vector3(-14.0, 1.8, 0), yaw: -Math.PI * 0.5, pitch: 0 }
-  };
-
   useEffect(() => {
     if (!isOpen) return;
 
@@ -87,27 +89,27 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
-    // 1. Scene
+    // 1. Scene with aerial fog
     const scene = new THREE.Scene();
     sceneRef.current = scene;
     scene.background = new THREE.Color(0xdce9f2);
-    scene.fog = new THREE.FogExp2(0xdce9f2, 0.012);
+    scene.fog = new THREE.FogExp2(0xdce9f2, 0.010);
 
     // 2. Camera
-    const camera = new THREE.PerspectiveCamera(50, width / height, 0.2, 300);
+    const camera = new THREE.PerspectiveCamera(50, width / height, 0.2, 350);
     camera.position.set(26, 18, 30);
     cameraRef.current = camera;
     playerPos.current.copy(camera.position);
     targetPlayerPos.current.copy(camera.position);
 
-    // 3. Renderer
+    // 3. Renderer with ACES Tone Mapping & Soft Shadows
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.20;
     rendererRef.current = renderer;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
@@ -118,50 +120,88 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
     controls.dampingFactor = 0.08;
     controls.maxPolarAngle = Math.PI / 2 - 0.02;
     controls.minDistance = 3;
-    controls.maxDistance = 85;
+    controls.maxDistance = 90;
     controls.target.set(0, 3, 0);
     controls.autoRotate = autoRotate;
     controls.autoRotateSpeed = 0.8;
     controlsRef.current = controls;
 
-    // 5. Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+    // 5. Environmental Lighting (Hemisphere Sky + Directional Sun)
+    const ambientLight = new THREE.HemisphereLight(0xeef4fa, 0x5a6348, 0.85);
     scene.add(ambientLight);
     ambientLightRef.current = ambientLight;
 
-    const sunLight = new THREE.DirectionalLight(0xfffaed, 1.8);
-    sunLight.position.set(32, 48, 28);
+    const sunLight = new THREE.DirectionalLight(0xfffaed, 1.85);
+    sunLight.position.set(35, 48, 28);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 130;
-    const d = 30;
+    sunLight.shadow.camera.far = 140;
+    const d = 35;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
     sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.bias = -0.0003;
+    sunLight.shadow.radius = 2.5;
     scene.add(sunLight);
     sunLightRef.current = sunLight;
 
-    // 6. Build Surroundings & Environment
-    const { floorMeshes } = buildSurroundings(scene);
-    floorMeshListRef.current = floorMeshes;
+    // 6. Detect Property Archetype & Construct Custom Architectural Model
+    const archetype = detectPropertyArchetype(property);
+    setActiveArchetype(archetype);
 
-    // 7. Build Architectural House & Interior
-    const { roofGroup, interiorLights, poolLight, houseFloorMeshes } = buildHouse(scene);
-    roofGroupRef.current = roofGroup;
-    interiorLightsRef.current = interiorLights;
-    poolLightRef.current = poolLight;
-    floorMeshListRef.current = [...floorMeshes, ...houseFloorMeshes];
+    let modelData;
+    if (archetype === 'plot') {
+      modelData = buildPlotModel(scene, property);
+    } else if (archetype === 'house') {
+      modelData = buildIndependentHouseModel(scene, property);
+    } else if (archetype === 'commercial') {
+      modelData = buildCommercialModel(scene, property);
+    } else if (archetype === 'heritage') {
+      modelData = buildHeritageModel(scene, property);
+    } else if (archetype === 'villa') {
+      modelData = buildVillaModel(scene, property);
+    } else {
+      modelData = buildPenthouseModel(scene, property);
+    }
 
-    // 8. Build 3D Interactive Floor Waypoints
-    const waypoints = buildWaypoints(scene);
+    roofGroupRef.current = modelData.roofGroup;
+    interiorLightsRef.current = modelData.interiorLights || [];
+    poolLightRef.current = modelData.poolLight || null;
+    waterMeshRef.current = modelData.waterMesh || null;
+    floorMeshListRef.current = modelData.floorMeshes || [];
+    boundsRef.current = modelData.bounds || { minX: -15, maxX: 15, minZ: -15, maxZ: 15 };
+
+    // Dynamic Waypoints & Navigation Preset Coordinates
+    const waypointsList = modelData.waypoints || [];
+    setActiveWaypoints(waypointsList);
+    if (waypointsList.length > 0) {
+      setActiveRoom(waypointsList[0].id);
+    }
+
+    const dynCoords = {
+      exterior: { pos: modelData.initialCamera.pos, lookAt: modelData.initialCamera.lookAt, yaw: -Math.PI * 0.7, pitch: 0 },
+      dollhouse: { pos: new THREE.Vector3(0, 32, 24), lookAt: new THREE.Vector3(0, 2, 0), yaw: 0, pitch: -0.65 }
+    };
+    waypointsList.forEach(wp => {
+      dynCoords[wp.id] = { pos: wp.pos, lookAt: wp.pos.clone().add(new THREE.Vector3(0, 0, -2)), yaw: wp.yaw, pitch: 0 };
+    });
+    roomCoordsRef.current = dynCoords;
+
+    // Initial Camera Setup from Model
+    camera.position.copy(modelData.initialCamera.pos);
+    controls.target.copy(modelData.initialCamera.lookAt);
+    targetPlayerPos.current.copy(modelData.initialCamera.pos);
+    targetLookAt.current.copy(modelData.initialCamera.lookAt);
+
+    // 7. Build 3D Interactive Floor Waypoint Markers
+    const waypoints = buildWaypoints(scene, waypointsList);
     waypointMeshListRef.current = waypoints;
 
-    // 9. Click Ripple Effect on Floor
-    const rippleGeo = new THREE.RingGeometry(0.1, 0.8, 32);
+    // 8. Click Ripple Beacon Effect on Floor
+    const rippleGeo = new THREE.RingGeometry(0.1, 0.85, 32);
     const rippleMat = new THREE.MeshBasicMaterial({
       color: 0x636B2F,
       side: THREE.DoubleSide,
@@ -174,10 +214,16 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
     scene.add(ripple);
     clickRippleRef.current = ripple;
 
-    // 10. Animation & Walk Loop
+    // 9. Animation & Dynamic Render Loop
     let rippleAnim = 0;
     const animate = () => {
       animFrameIdRef.current = requestAnimationFrame(animate);
+
+      // Animate swimming pool water shimmer and ripple normal offset
+      if (waterMeshRef.current && waterMeshRef.current.material && waterMeshRef.current.material.normalMap) {
+        waterMeshRef.current.material.normalMap.offset.x += 0.0015;
+        waterMeshRef.current.material.normalMap.offset.y += 0.0008;
+      }
 
       const isInterior = viewModeRef.current === 'interior';
 
@@ -187,14 +233,14 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
 
         // Smooth transition to target position
         if (isTransitioning.current) {
-          playerPos.current.lerp(targetPlayerPos.current, 0.08);
+          playerPos.current.lerp(targetPlayerPos.current, 0.09);
           if (playerPos.current.distanceTo(targetPlayerPos.current) < 0.05) {
             isTransitioning.current = false;
           }
         }
 
         // Handle keyboard walk movement
-        const walkSpeed = 0.12;
+        const walkSpeed = 0.14;
         const fwd = new THREE.Vector3(Math.sin(yaw.current), 0, Math.cos(yaw.current));
         const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), fwd).normalize();
 
@@ -216,28 +262,18 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
           moved = true;
         }
         if (keysDown.current['KeyQ']) {
-          yaw.current += 0.03;
+          yaw.current += 0.035;
         }
         if (keysDown.current['KeyE']) {
-          yaw.current -= 0.03;
+          yaw.current -= 0.035;
         }
 
         if (moved) {
-          // Clamp inside house bounds according to elevation
-          if (targetPlayerPos.current.y > 5.0) {
-            // Terrace bounds
-            targetPlayerPos.current.x = THREE.MathUtils.clamp(targetPlayerPos.current.x, -8.5, 8.5);
-            targetPlayerPos.current.z = THREE.MathUtils.clamp(targetPlayerPos.current.z, 7.5, 12.5);
-          } else if (targetPlayerPos.current.x < -10.0) {
-            // Pool deck bounds
-            targetPlayerPos.current.x = THREE.MathUtils.clamp(targetPlayerPos.current.x, -19.0, -10.5);
-            targetPlayerPos.current.z = THREE.MathUtils.clamp(targetPlayerPos.current.z, -6.0, 6.0);
-          } else {
-            // Interior rooms bounds
-            targetPlayerPos.current.x = THREE.MathUtils.clamp(targetPlayerPos.current.x, -8.5, 8.5);
-            targetPlayerPos.current.z = THREE.MathUtils.clamp(targetPlayerPos.current.z, -6.8, 6.8);
-          }
-          playerPos.current.lerp(targetPlayerPos.current, 0.18);
+          // Clamp inside architectural bounds
+          const b = boundsRef.current;
+          targetPlayerPos.current.x = THREE.MathUtils.clamp(targetPlayerPos.current.x, b.minX, b.maxX);
+          targetPlayerPos.current.z = THREE.MathUtils.clamp(targetPlayerPos.current.z, b.minZ, b.maxZ);
+          playerPos.current.lerp(targetPlayerPos.current, 0.20);
         }
 
         // Apply Player Position with dynamic head cursor sway
@@ -277,7 +313,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
         controls.update();
       }
 
-      // Animate Click Ripple
+      // Animate Click Ripple Beacon
       if (clickRippleRef.current && rippleAnim > 0) {
         rippleAnim -= 0.035;
         const s = (1 - rippleAnim) * 2.2 + 0.5;
@@ -296,17 +332,15 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
     };
     animate();
 
-    // 11. Mouse & Pointer Movement (Cursor Look in Walk Mode)
+    // 10. Mouse & Pointer Movement (Cursor Look in Walk Mode)
     const handlePointerMove = (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
 
-      // Smooth cursor parallax tracking
       cursorOffset.current.x = THREE.MathUtils.clamp(x, -1, 1);
       cursorOffset.current.y = THREE.MathUtils.clamp(y, -1, 1);
 
-      // Free 360° Drag Look in walk mode
       if (isDragging.current && viewModeRef.current === 'interior') {
         const deltaX = e.clientX - lastMousePos.current.x;
         const deltaY = e.clientY - lastMousePos.current.y;
@@ -325,7 +359,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
       isDragging.current = false;
     };
 
-    // 12. Click on Floor / Waypoint to Walk Directly
+    // 11. Click on Floor / Waypoint to Walk Directly
     const handleCanvasClick = (e) => {
       if (viewModeRef.current !== 'interior') return;
 
@@ -352,7 +386,6 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
       const floorIntersects = raycaster.intersectObjects(floorMeshListRef.current);
       if (floorIntersects.length > 0) {
         const pt = floorIntersects[0].point;
-        // Trigger ripple
         if (clickRippleRef.current) {
           clickRippleRef.current.position.set(pt.x, pt.y + 0.05, pt.z);
           clickRippleRef.current.scale.set(0.2, 0.2, 0.2);
@@ -360,15 +393,14 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
           rippleAnim = 1.0;
         }
 
-        // Smoothly walk player to clicked location
-        const targetY = pt.y > 4 ? 7.5 : (pt.x < -10 ? 2.2 : 2.9);
+        const targetY = pt.y > 4 ? 6.2 : (pt.y > 0.4 ? 2.6 : 2.2);
         targetPlayerPos.current.set(pt.x, targetY, pt.z);
         isTransitioning.current = true;
         setWalkNotice(`Walking to point (${pt.x.toFixed(1)}, ${pt.z.toFixed(1)})`);
       }
     };
 
-    // 13. Keyboard Listeners
+    // 12. Keyboard Listeners
     const handleKeyDown = (e) => {
       keysDown.current[e.code] = true;
       if (e.key === 'Escape') onClose();
@@ -385,7 +417,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
 
-    // 14. Window Resize
+    // 13. Window Resize
     const handleResize = () => {
       if (!container || !camera || !renderer) return;
       const w = container.clientWidth;
@@ -426,23 +458,27 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
   // Handle View Mode & Room Transitions
   useEffect(() => {
     if (!controlsRef.current) return;
+    const coords = roomCoordsRef.current;
+    if (!coords || !coords.exterior) return;
 
     if (viewMode === 'exterior') {
-      targetPlayerPos.current.copy(ROOM_COORDINATES.exterior.pos);
-      targetLookAt.current.copy(ROOM_COORDINATES.exterior.lookAt);
+      targetPlayerPos.current.copy(coords.exterior.pos);
+      targetLookAt.current.copy(coords.exterior.lookAt);
       isTransitioning.current = true;
       if (roofGroupRef.current) roofGroupRef.current.visible = true;
       setWalkNotice('Exterior orbit mode: Drag to inspect architecture 360°');
     } else if (viewMode === 'dollhouse') {
-      targetPlayerPos.current.copy(ROOM_COORDINATES.dollhouse.pos);
-      targetLookAt.current.copy(ROOM_COORDINATES.dollhouse.lookAt);
+      targetPlayerPos.current.copy(coords.dollhouse.pos);
+      targetLookAt.current.copy(coords.dollhouse.lookAt);
       isTransitioning.current = true;
       if (roofGroupRef.current) roofGroupRef.current.visible = false;
       setWalkNotice('Dollhouse 3D Floorplan: Roof lifted to inspect layout');
     } else if (viewMode === 'interior') {
       if (roofGroupRef.current) roofGroupRef.current.visible = false;
-      const room = ROOM_COORDINATES[activeRoom] || ROOM_COORDINATES.living;
-      teleportToLocation(room.pos, room.yaw, activeRoom);
+      const room = coords[activeRoom] || (activeWaypoints[0] ? coords[activeWaypoints[0].id] : coords.exterior);
+      if (room) {
+        teleportToLocation(room.pos, room.yaw, activeRoom);
+      }
       setWalkNotice('Walk Mode Active: Move cursor to look · Click floor or use buttons/WASD to walk');
     }
   }, [viewMode, activeRoom]);
@@ -459,33 +495,36 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
     if (timeOfDay === 'day') {
       scene.background.setHex(0xdce9f2);
       scene.fog.color.setHex(0xdce9f2);
-      ambient.color.setHex(0xffffff);
+      ambient.color.setHex(0xeef4fa);
+      ambient.groundColor.setHex(0x5a6348);
       ambient.intensity = 0.85;
       sun.color.setHex(0xfffaed);
-      sun.intensity = 1.8;
-      sun.position.set(32, 48, 28);
+      sun.intensity = 1.85;
+      sun.position.set(35, 48, 28);
       interiorLights.forEach(l => l.intensity = 0.4);
       if (poolLight) poolLight.intensity = 0.3;
     } else if (timeOfDay === 'sunset') {
       scene.background.setHex(0xf5d3b3);
       scene.fog.color.setHex(0xf5d3b3);
       ambient.color.setHex(0xffcb99);
-      ambient.intensity = 0.65;
+      ambient.groundColor.setHex(0x3d4127);
+      ambient.intensity = 0.70;
       sun.color.setHex(0xff7733);
-      sun.intensity = 1.6;
-      sun.position.set(45, 12, 10);
-      interiorLights.forEach(l => l.intensity = 1.2);
-      if (poolLight) poolLight.intensity = 1.0;
+      sun.intensity = 1.65;
+      sun.position.set(48, 12, 10);
+      interiorLights.forEach(l => l.intensity = 1.4);
+      if (poolLight) poolLight.intensity = 1.1;
     } else if (timeOfDay === 'night') {
       scene.background.setHex(0x0c1424);
       scene.fog.color.setHex(0x0c1424);
       ambient.color.setHex(0x1a284a);
-      ambient.intensity = 0.3;
+      ambient.groundColor.setHex(0x0a101d);
+      ambient.intensity = 0.35;
       sun.color.setHex(0x3b5998);
       sun.intensity = 0.4;
       sun.position.set(-20, 35, -20);
       interiorLights.forEach(l => l.intensity = 2.4);
-      if (poolLight) poolLight.intensity = 2.2;
+      if (poolLight) poolLight.intensity = 2.4;
     }
   }, [timeOfDay]);
 
@@ -501,7 +540,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
     if (viewMode !== 'interior') {
       setViewMode('interior');
     }
-    const step = 1.2;
+    const step = 1.4;
     const fwd = new THREE.Vector3(Math.sin(yaw.current), 0, Math.cos(yaw.current));
     const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), fwd).normalize();
 
@@ -534,9 +573,12 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
   // Reset Camera View
   const handleResetCamera = () => {
     setViewMode('exterior');
-    targetPlayerPos.current.copy(ROOM_COORDINATES.exterior.pos);
-    targetLookAt.current.copy(ROOM_COORDINATES.exterior.lookAt);
-    isTransitioning.current = true;
+    const coords = roomCoordsRef.current;
+    if (coords && coords.exterior) {
+      targetPlayerPos.current.copy(coords.exterior.pos);
+      targetLookAt.current.copy(coords.exterior.lookAt);
+      isTransitioning.current = true;
+    }
   };
 
   if (!isOpen) return null;
@@ -556,17 +598,22 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
             <div>
               <div className="flex items-center space-x-2">
                 <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight truncate max-w-xs sm:max-w-md">
-                  {property?.name || 'Architectural Luxury Villa'}
+                  {property?.name || 'Architectural Digital Twin'}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-[#D4DE95]/20 text-[#D4DE95] text-[10px] font-bold border border-[#BAC095]/40 uppercase">
-                  Gruha Anwesh 3D
+                <span className="px-2.5 py-0.5 rounded-full bg-[#D4DE95]/20 text-[#D4DE95] text-[10px] font-bold border border-[#BAC095]/40 uppercase tracking-wider">
+                  {activeArchetype === 'plot' ? 'Plotted Development 3D' :
+                   activeArchetype === 'house' ? 'Independent House G+1 3D' :
+                   activeArchetype === 'penthouse' ? 'Sky Penthouse 3D' :
+                   activeArchetype === 'commercial' ? 'Commercial Floor 3D' :
+                   activeArchetype === 'heritage' ? 'Colonial Estate 3D' :
+                   'Architectural Villa 3D'}
                 </span>
               </div>
               <p className="text-[11px] text-[#BAC095] flex items-center space-x-1.5 mt-0.5">
                 <MapPin className="w-3 h-3 text-[#BAC095]" />
                 <span>{property?.locality || 'Prime Locality'}, {property?.city || 'Mumbai'}</span>
                 <span>·</span>
-                <span>{property?.built_up_area_sqft || 3200} sqft</span>
+                <span>{property?.built_up_area_sqft || property?.land_area_sqft || 3200} sqft</span>
                 <span>·</span>
                 <span className="text-[#D4DE95] font-semibold">
                   INR {property?.estimated_value ? (property.estimated_value / 10000000).toFixed(2) + ' Cr' : '6.50 Cr'}
@@ -579,14 +626,14 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2 rounded-xl bg-[#334155]/60 hover:bg-[#334155] text-[#BAC095] hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-[#334155]/60 hover:bg-[#334155] text-[#BAC095] hover:text-white transition-colors cursor-pointer"
               title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-[#DC2626]/20 hover:bg-[#DC2626] text-[#DC2626] hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-[#DC2626]/20 hover:bg-[#DC2626] text-[#DC2626] hover:text-white transition-colors cursor-pointer"
               title="Close 3D Tour"
             >
               <X className="w-5 h-5" />
@@ -601,69 +648,73 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
             className={`w-full h-full ${viewMode === 'interior' ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}
           />
 
-          {/* FLOATING TOP CONTROL STRIP (VIEW MODES) */}
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-[#0F172A]/85 backdrop-blur-md p-1.5 rounded-2xl border border-[#BAC095]/40 shadow-xl">
+          {/* TOP CONTROLS: VIEW MODES */}
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center space-x-1 bg-[#0F172A]/85 backdrop-blur-md p-1 rounded-2xl border border-[#BAC095]/40 shadow-xl">
             <button
               onClick={() => setViewMode('exterior')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer ${
                 viewMode === 'exterior'
                   ? 'bg-[#636B2F] text-white shadow-md'
-                  : 'text-[#BAC095] hover:text-white hover:bg-[#1E293B]'
+                  : 'text-[#BAC095] hover:text-white hover:bg-[#334155]/50'
               }`}
             >
-              <Building className="w-3.5 h-3.5" />
-              <span>Surroundings &amp; Exterior</span>
+              <Eye className="w-3.5 h-3.5" />
+              <span>Exterior Orbit</span>
             </button>
 
             <button
               onClick={() => setViewMode('dollhouse')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer ${
                 viewMode === 'dollhouse'
                   ? 'bg-[#636B2F] text-white shadow-md'
-                  : 'text-[#BAC095] hover:text-white hover:bg-[#1E293B]'
+                  : 'text-[#BAC095] hover:text-white hover:bg-[#334155]/50'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Dollhouse (Roof Off)</span>
+              <span>3D Cutaway</span>
             </button>
 
             <button
-              onClick={() => setViewMode('interior')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+              onClick={() => {
+                setViewMode('interior');
+                if (activeWaypoints.length > 0) {
+                  const targetWp = activeWaypoints[0];
+                  setActiveRoom(targetWp.id);
+                  const room = roomCoordsRef.current[targetWp.id];
+                  if (room) teleportToLocation(room.pos, room.yaw, targetWp.id);
+                }
+              }}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer ${
                 viewMode === 'interior'
-                  ? 'bg-[#636B2F] text-white shadow-md'
-                  : 'text-[#BAC095] hover:text-white hover:bg-[#1E293B]'
+                  ? 'bg-[#D4DE95] text-[#3D4127] shadow-lg font-extrabold ring-2 ring-[#BAC095]'
+                  : 'text-[#BAC095] hover:text-white hover:bg-[#334155]/50'
               }`}
             >
-              <Eye className="w-3.5 h-3.5" />
-              <span>Walk Inside House</span>
+              <Compass className="w-3.5 h-3.5 animate-pulse" />
+              <span>Walk Inside</span>
             </button>
           </div>
 
-          {/* ROOM SELECTOR (WHEN IN INTERIOR OR DOLLHOUSE MODE) */}
-          {(viewMode === 'interior' || viewMode === 'dollhouse') && (
-            <div className="absolute top-18 left-1/2 -translate-x-1/2 z-20 flex items-center space-x-1.5 bg-[#1E293B]/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#3D4127] shadow-lg animate-fade-in">
-              <span className="text-[10px] uppercase font-bold text-[#D4DE95] mr-1">Rooms:</span>
-              {[
-                { id: 'living', label: 'Living Room' },
-                { id: 'kitchen', label: 'Kitchen & Dining' },
-                { id: 'bedroom', label: 'Master Suite' },
-                { id: 'terrace', label: 'Sky Balcony' },
-                { id: 'pool', label: 'Pool & Lounge' }
-              ].map((r) => (
+          {/* DYNAMIC ROOM & LOCATION SELECTOR (WHEN IN INTERIOR OR DOLLHOUSE MODE) */}
+          {(viewMode === 'interior' || viewMode === 'dollhouse') && activeWaypoints.length > 0 && (
+            <div className="absolute top-18 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1.5 bg-[#1E293B]/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#3D4127] shadow-xl animate-fade-in max-w-[90vw]">
+              <span className="text-[10px] uppercase font-bold text-[#D4DE95] mr-1">Locations:</span>
+              {activeWaypoints.map((wp) => (
                 <button
-                  key={r.id}
+                  key={wp.id}
                   onClick={() => {
-                    setActiveRoom(r.id);
+                    setActiveRoom(wp.id);
                     setViewMode('interior');
+                    const target = roomCoordsRef.current[wp.id] || wp;
+                    teleportToLocation(target.pos, target.yaw, wp.id);
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
-                    activeRoom === r.id && viewMode === 'interior'
-                      ? 'bg-[#D4DE95] text-[#3D4127] shadow-sm'
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                    activeRoom === wp.id && viewMode === 'interior'
+                      ? 'bg-[#D4DE95] text-[#3D4127] shadow-sm font-bold'
                       : 'text-[#BAC095] hover:text-white hover:bg-[#334155]'
                   }`}
                 >
-                  {r.label}
+                  {wp.name}
                 </button>
               ))}
             </div>
@@ -673,7 +724,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
           <div className="absolute bottom-4 left-4 z-20 flex items-center space-x-1 bg-[#0F172A]/85 backdrop-blur-md p-1.5 rounded-xl border border-[#BAC095]/40 shadow-lg">
             <button
               onClick={() => setTimeOfDay('day')}
-              className={`p-2 rounded-lg text-xs transition-colors ${
+              className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
                 timeOfDay === 'day' ? 'bg-[#D4DE95] text-[#3D4127]' : 'text-[#BAC095] hover:text-white'
               }`}
               title="Daylight Mode"
@@ -682,16 +733,16 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
             </button>
             <button
               onClick={() => setTimeOfDay('sunset')}
-              className={`p-2 rounded-lg text-xs transition-colors ${
+              className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
                 timeOfDay === 'sunset' ? 'bg-[#D4DE95] text-[#3D4127]' : 'text-[#BAC095] hover:text-white'
               }`}
-              title="Sunset Mode"
+              title="Sunset Golden Hour Mode"
             >
               <Sunrise className="w-4 h-4" />
             </button>
             <button
               onClick={() => setTimeOfDay('night')}
-              className={`p-2 rounded-lg text-xs transition-colors ${
+              className={`p-2 rounded-lg text-xs transition-colors cursor-pointer ${
                 timeOfDay === 'night' ? 'bg-[#D4DE95] text-[#3D4127]' : 'text-[#BAC095] hover:text-white'
               }`}
               title="Night Mode with Interior Illumination"
@@ -710,21 +761,21 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   onClick={() => handleVirtualWalk('turnLeft')}
-                  className="w-9 h-8 rounded-lg bg-[#334155]/70 hover:bg-[#636B2F] text-white flex items-center justify-center transition-colors active:scale-95"
+                  className="w-9 h-8 rounded-lg bg-[#334155]/70 hover:bg-[#636B2F] text-white flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                   title="Turn Left (Q)"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => handleVirtualWalk('forward')}
-                  className="w-9 h-8 rounded-lg bg-[#636B2F] hover:bg-[#3D4127] text-white flex items-center justify-center shadow-md transition-colors active:scale-95"
+                  className="w-9 h-8 rounded-lg bg-[#636B2F] hover:bg-[#3D4127] text-white flex items-center justify-center shadow-md transition-colors active:scale-95 cursor-pointer"
                   title="Step Forward (W / Up Arrow)"
                 >
                   <ArrowUp className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleVirtualWalk('turnRight')}
-                  className="w-9 h-8 rounded-lg bg-[#334155]/70 hover:bg-[#636B2F] text-white flex items-center justify-center transition-colors active:scale-95"
+                  className="w-9 h-8 rounded-lg bg-[#334155]/70 hover:bg-[#636B2F] text-white flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                   title="Turn Right (E)"
                 >
                   <RotateCw className="w-3.5 h-3.5" />
@@ -732,21 +783,21 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
 
                 <button
                   onClick={() => handleVirtualWalk('left')}
-                  className="w-9 h-8 rounded-lg bg-[#334155]/70 hover:bg-[#636B2F] text-white flex items-center justify-center transition-colors active:scale-95"
+                  className="w-9 h-8 rounded-lg bg-[#334155]/70 hover:bg-[#636B2F] text-white flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                   title="Step Left (A / Left Arrow)"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleVirtualWalk('backward')}
-                  className="w-9 h-8 rounded-lg bg-[#636B2F] hover:bg-[#3D4127] text-white flex items-center justify-center shadow-md transition-colors active:scale-95"
+                  className="w-9 h-8 rounded-lg bg-[#636B2F] hover:bg-[#3D4127] text-white flex items-center justify-center shadow-md transition-colors active:scale-95 cursor-pointer"
                   title="Step Backward (S / Down Arrow)"
                 >
                   <ArrowDown className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleVirtualWalk('right')}
-                  className="w-9 h-8 rounded-lg bg-[#334155]/70 hover:bg-[#636B2F] text-white flex items-center justify-center transition-colors active:scale-95"
+                  className="w-9 h-8 rounded-lg bg-[#334155]/70 hover:bg-[#636B2F] text-white flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                   title="Step Right (D / Right Arrow)"
                 >
                   <ArrowRight className="w-4 h-4" />
@@ -760,7 +811,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
             {viewMode !== 'interior' && (
               <button
                 onClick={() => setAutoRotate(!autoRotate)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 transition-colors ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 transition-colors cursor-pointer ${
                   autoRotate ? 'bg-[#636B2F] text-white' : 'text-[#BAC095] hover:text-white'
                 }`}
                 title="Toggle 360 Auto-Rotation"
@@ -772,7 +823,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
 
             <button
               onClick={() => handleZoom(1)}
-              className="p-1.5 rounded-lg text-[#BAC095] hover:text-white hover:bg-[#334155] transition-colors"
+              className="p-1.5 rounded-lg text-[#BAC095] hover:text-white hover:bg-[#334155] transition-colors cursor-pointer"
               title={viewMode === 'interior' ? 'Step Forward' : 'Zoom In'}
             >
               <ZoomIn className="w-4 h-4" />
@@ -780,7 +831,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
 
             <button
               onClick={() => handleZoom(-1)}
-              className="p-1.5 rounded-lg text-[#BAC095] hover:text-white hover:bg-[#334155] transition-colors"
+              className="p-1.5 rounded-lg text-[#BAC095] hover:text-white hover:bg-[#334155] transition-colors cursor-pointer"
               title={viewMode === 'interior' ? 'Step Backward' : 'Zoom Out'}
             >
               <ZoomOut className="w-4 h-4" />
@@ -788,7 +839,7 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
 
             <button
               onClick={handleResetCamera}
-              className="p-1.5 rounded-lg text-[#BAC095] hover:text-white hover:bg-[#334155] transition-colors"
+              className="p-1.5 rounded-lg text-[#BAC095] hover:text-white hover:bg-[#334155] transition-colors cursor-pointer"
               title="Reset View"
             >
               <Home className="w-4 h-4" />
@@ -809,23 +860,15 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
 }
 
 /**
- * 3D Interactive Floor Waypoints for Instant Room Navigation
+ * 3D Interactive Floor Waypoint Markers with animated glowing rings
  */
-function buildWaypoints(scene) {
-  const waypoints = [
-    { id: 'living', name: 'Living Room', pos: new THREE.Vector3(-4.5, 2.9, 3.2), floorY: 0.52, floorX: -4.5, floorZ: 3.5, yaw: -Math.PI * 0.75 },
-    { id: 'kitchen', name: 'Kitchen & Dining', pos: new THREE.Vector3(4.5, 2.9, 3.2), floorY: 0.52, floorX: 4.5, floorZ: 3.5, yaw: -Math.PI * 0.85 },
-    { id: 'bedroom', name: 'Master Suite', pos: new THREE.Vector3(-4.8, 2.9, -4.5), floorY: 0.52, floorX: -4.8, floorZ: -4.5, yaw: -Math.PI * 0.95 },
-    { id: 'terrace', name: 'Sky Balcony', pos: new THREE.Vector3(0, 7.5, 8.5), floorY: 6.52, floorX: 0, floorZ: 9.5, yaw: 0 },
-    { id: 'pool', name: 'Pool & Lounge', pos: new THREE.Vector3(-14.0, 2.2, 5.0), floorY: 0.38, floorX: -14.0, floorZ: 0, yaw: -Math.PI * 0.5 }
-  ];
-
-  return waypoints.map(wp => {
+function buildWaypoints(scene, waypointsList) {
+  return (waypointsList || []).map(wp => {
     const group = new THREE.Group();
     group.position.set(wp.floorX, wp.floorY, wp.floorZ);
 
     // Glowing Inner Ring
-    const ringGeo = new THREE.RingGeometry(0.3, 0.45, 24);
+    const ringGeo = new THREE.RingGeometry(0.32, 0.48, 24);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0xD4DE95,
       side: THREE.DoubleSide,
@@ -837,432 +880,13 @@ function buildWaypoints(scene) {
     group.add(ring);
 
     // Center Core Disc
-    const discGeo = new THREE.CircleGeometry(0.2, 16);
+    const discGeo = new THREE.CircleGeometry(0.20, 16);
     const discMat = new THREE.MeshBasicMaterial({ color: 0x636B2F });
     const disc = new THREE.Mesh(discGeo, discMat);
     disc.rotation.x = -Math.PI / 2;
     group.add(disc);
 
     scene.add(group);
-    return { mesh: disc, ring, pos: wp.pos, yaw: wp.yaw, id: wp.id };
+    return { mesh: disc, ring, pos: wp.pos, yaw: wp.yaw, id: wp.id, name: wp.name };
   });
-}
-
-/**
- * Procedural 3D Environment: Grounds, Lawn, Trees, Swimming Pool, Pavements, Driveway
- */
-function buildSurroundings(scene) {
-  const floorMeshes = [];
-
-  // 1. Manicured Estate Lawn
-  const lawnGeo = new THREE.PlaneGeometry(80, 80);
-  const lawnMat = new THREE.MeshStandardMaterial({
-    color: 0x5b753a,
-    roughness: 0.85,
-    metalness: 0.1
-  });
-  const lawn = new THREE.Mesh(lawnGeo, lawnMat);
-  lawn.rotation.x = -Math.PI / 2;
-  lawn.receiveShadow = true;
-  scene.add(lawn);
-  floorMeshes.push(lawn);
-
-  // 2. Concrete Base / Foundation Pad
-  const padGeo = new THREE.BoxGeometry(22, 0.4, 18);
-  const padMat = new THREE.MeshStandardMaterial({ color: 0xd6dbcd, roughness: 0.7 });
-  const pad = new THREE.Mesh(padGeo, padMat);
-  pad.position.set(0, 0.2, 0);
-  pad.receiveShadow = true;
-  scene.add(pad);
-  floorMeshes.push(pad);
-
-  // 3. Paved Driveway
-  const driveGeo = new THREE.PlaneGeometry(7, 30);
-  const driveMat = new THREE.MeshStandardMaterial({ color: 0x474944, roughness: 0.8 });
-  const drive = new THREE.Mesh(driveGeo, driveMat);
-  drive.rotation.x = -Math.PI / 2;
-  drive.position.set(6, 0.05, 17);
-  drive.receiveShadow = true;
-  scene.add(drive);
-  floorMeshes.push(drive);
-
-  // 4. Stone Walkway to Porch
-  const pathGeo = new THREE.PlaneGeometry(3.5, 14);
-  const pathMat = new THREE.MeshStandardMaterial({ color: 0xd4de95, roughness: 0.75 });
-  const path = new THREE.Mesh(pathGeo, pathMat);
-  path.rotation.x = -Math.PI / 2;
-  path.position.set(-1.5, 0.06, 12);
-  path.receiveShadow = true;
-  scene.add(path);
-  floorMeshes.push(path);
-
-  // 5. Luxury Swimming Pool & Timber Deck
-  const deckGeo = new THREE.BoxGeometry(10, 0.3, 14);
-  const deckMat = new THREE.MeshStandardMaterial({ color: 0x9e734c, roughness: 0.6 });
-  const deck = new THREE.Mesh(deckGeo, deckMat);
-  deck.position.set(-16, 0.15, 0);
-  deck.receiveShadow = true;
-  scene.add(deck);
-  floorMeshes.push(deck);
-
-  // Pool Water
-  const poolWaterGeo = new THREE.PlaneGeometry(6.5, 10.5);
-  const poolWaterMat = new THREE.MeshStandardMaterial({
-    color: 0x1aa0c4,
-    roughness: 0.1,
-    metalness: 0.8,
-    transparent: true,
-    opacity: 0.85
-  });
-  const poolWater = new THREE.Mesh(poolWaterGeo, poolWaterMat);
-  poolWater.rotation.x = -Math.PI / 2;
-  poolWater.position.set(-16, 0.35, 0);
-  scene.add(poolWater);
-
-  // Pool border stone
-  const borderGeo = new THREE.BoxGeometry(7.2, 0.4, 11.2);
-  const borderMat = new THREE.MeshStandardMaterial({ color: 0xe2e6d5, roughness: 0.5 });
-  const border = new THREE.Mesh(borderGeo, borderMat);
-  border.position.set(-16, 0.2, 0);
-  scene.add(border);
-
-  // Pool Lounge Chairs
-  for (let i = -3; i <= 3; i += 3) {
-    const chair = new THREE.Mesh(
-      new THREE.BoxGeometry(1.2, 0.3, 3),
-      new THREE.MeshStandardMaterial({ color: 0xffffff })
-    );
-    chair.position.set(-10, 0.4, i);
-    chair.castShadow = true;
-    scene.add(chair);
-  }
-
-  // 6. Perimeter Low Boundary Wall & Entrance Pillars
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xbac095, roughness: 0.8 });
-  const wallFrontLeft = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 0.6), wallMat);
-  wallFrontLeft.position.set(-14, 0.6, 28);
-  wallFrontLeft.castShadow = true;
-  scene.add(wallFrontLeft);
-
-  const wallFrontRight = new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 0.6), wallMat);
-  wallFrontRight.position.set(16, 0.6, 28);
-  wallFrontRight.castShadow = true;
-  scene.add(wallFrontRight);
-
-  // 7. Architectural Trees & Foliage
-  const treePositions = [
-    [-15, 14], [-22, 8], [-22, -8], [-14, -16],
-    [15, 14], [22, 6], [20, -10], [14, -16],
-    [-4, -18], [4, -18]
-  ];
-
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3728, roughness: 0.9 });
-  const foliageMat1 = new THREE.MeshStandardMaterial({ color: 0x3d4127, roughness: 0.8 });
-  const foliageMat2 = new THREE.MeshStandardMaterial({ color: 0x636b2f, roughness: 0.75 });
-
-  treePositions.forEach(([x, z], i) => {
-    const treeGroup = new THREE.Group();
-    treeGroup.position.set(x, 0, z);
-
-    // Trunk
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 3.5, 8), trunkMat);
-    trunk.position.y = 1.75;
-    trunk.castShadow = true;
-    treeGroup.add(trunk);
-
-    // Canopy
-    const fMat = i % 2 === 0 ? foliageMat1 : foliageMat2;
-    const canopy1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 1), fMat);
-    canopy1.position.y = 4.2;
-    canopy1.castShadow = true;
-    treeGroup.add(canopy1);
-
-    const canopy2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 1), fMat);
-    canopy2.position.set(0.6, 5.2, 0.4);
-    canopy2.castShadow = true;
-    treeGroup.add(canopy2);
-
-    scene.add(treeGroup);
-  });
-
-  // 8. Landscape Shrub Hedges
-  for (let x = -8; x <= 8; x += 2) {
-    if (x === -2 || x === 0) continue;
-    const bush = new THREE.Mesh(
-      new THREE.SphereGeometry(0.7, 8, 8),
-      new THREE.MeshStandardMaterial({ color: 0x3d4127, roughness: 0.8 })
-    );
-    bush.position.set(x, 0.5, 9.5);
-    bush.castShadow = true;
-    scene.add(bush);
-  }
-
-  return { floorMeshes };
-}
-
-/**
- * Procedural 3D Contemporary House:
- * Exterior Shell, Roof, Floorplan, and Detailed Interior Rooms
- */
-function buildHouse(scene) {
-  const houseGroup = new THREE.Group();
-  scene.add(houseGroup);
-  const houseFloorMeshes = [];
-
-  // Materials
-  const extWallMat = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.65 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0x3d4127, roughness: 0.5 });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x88c4e8,
-    metalness: 0.8,
-    roughness: 0.1,
-    transparent: true,
-    opacity: 0.45
-  });
-  const woodFloorMat = new THREE.MeshStandardMaterial({ color: 0xb58c5a, roughness: 0.55 });
-  const tileFloorMat = new THREE.MeshStandardMaterial({ color: 0xe2e6d5, roughness: 0.4 });
-  const furnitureMatDark = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
-  const furnitureMatOlive = new THREE.MeshStandardMaterial({ color: 0x636b2f, roughness: 0.6 });
-  const furnitureMatLight = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
-
-  // 1. GROUND FLOOR SLAB & INTERIOR FLOORING
-  const livingFloor = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.1, 15.6), woodFloorMat);
-  livingFloor.position.set(-4.8, 0.45, 0);
-  livingFloor.receiveShadow = true;
-  houseGroup.add(livingFloor);
-  houseFloorMeshes.push(livingFloor);
-
-  const kitchenFloor = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.1, 15.6), tileFloorMat);
-  kitchenFloor.position.set(4.8, 0.45, 0);
-  kitchenFloor.receiveShadow = true;
-  houseGroup.add(kitchenFloor);
-  houseFloorMeshes.push(kitchenFloor);
-
-  // 2. EXTERIOR WALLS
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(20, 6, 0.4), extWallMat);
-  backWall.position.set(0, 3.4, -8);
-  backWall.castShadow = true;
-  houseGroup.add(backWall);
-
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6, 16), extWallMat);
-  leftWall.position.set(-10, 3.4, 0);
-  leftWall.castShadow = true;
-  houseGroup.add(leftWall);
-
-  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6, 16), extWallMat);
-  rightWall.position.set(10, 3.4, 0);
-  rightWall.castShadow = true;
-  houseGroup.add(rightWall);
-
-  // Front Wall Pillars & Entrance Frame
-  const pillarLeft = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 0.4), extWallMat);
-  pillarLeft.position.set(-9, 3.4, 8);
-  houseGroup.add(pillarLeft);
-
-  const pillarMid = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 0.4), trimMat);
-  pillarMid.position.set(0, 3.4, 8);
-  houseGroup.add(pillarMid);
-
-  const pillarRight = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 0.4), extWallMat);
-  pillarRight.position.set(9, 3.4, 8);
-  houseGroup.add(pillarRight);
-
-  // Panoramic Glass Windows (Front Left & Front Right)
-  const windowLeft = new THREE.Mesh(new THREE.BoxGeometry(7, 5.2, 0.1), glassMat);
-  windowLeft.position.set(-4.5, 3.4, 8);
-  houseGroup.add(windowLeft);
-
-  const windowRight = new THREE.Mesh(new THREE.BoxGeometry(7, 5.2, 0.1), glassMat);
-  windowRight.position.set(4.5, 3.4, 8);
-  houseGroup.add(windowRight);
-
-  // 3. INTERIOR PARTITION WALLS
-  const intWallMat = new THREE.MeshStandardMaterial({ color: 0xedebe4, roughness: 0.8 });
-
-  const spineFront = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.5, 6), intWallMat);
-  spineFront.position.set(0, 3.2, 5);
-  houseGroup.add(spineFront);
-
-  const spineBack = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.5, 6), intWallMat);
-  spineBack.position.set(0, 3.2, -5);
-  houseGroup.add(spineBack);
-
-  const bedPartition = new THREE.Mesh(new THREE.BoxGeometry(7, 5.5, 0.3), intWallMat);
-  bedPartition.position.set(-6, 3.2, -1);
-  houseGroup.add(bedPartition);
-
-  // 4. DETAILED INTERIOR FURNITURE
-  // --- LIVING ROOM ---
-  const livingGroup = new THREE.Group();
-  const sofaBase1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.8, 1.8), furnitureMatDark);
-  sofaBase1.position.set(-4.5, 0.85, 3);
-  sofaBase1.castShadow = true;
-  livingGroup.add(sofaBase1);
-
-  const sofaBase2 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 3.5), furnitureMatDark);
-  sofaBase2.position.set(-7.2, 0.85, 4.5);
-  sofaBase2.castShadow = true;
-  livingGroup.add(sofaBase2);
-
-  const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.2, 0.4), furnitureMatDark);
-  sofaBack.position.set(-4.5, 1.45, 2.2);
-  livingGroup.add(sofaBack);
-
-  const cushion1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.3), furnitureMatOlive);
-  cushion1.position.set(-3.5, 1.35, 2.5);
-  livingGroup.add(cushion1);
-
-  const coffeeTable = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.4, 1.5), glassMat);
-  coffeeTable.position.set(-4.5, 0.65, 4.8);
-  livingGroup.add(coffeeTable);
-
-  const rug = new THREE.Mesh(
-    new THREE.PlaneGeometry(5, 4),
-    new THREE.MeshStandardMaterial({ color: 0xd4de95, roughness: 0.9 })
-  );
-  rug.rotation.x = -Math.PI / 2;
-  rug.position.set(-4.8, 0.51, 4.8);
-  livingGroup.add(rug);
-
-  const tvConsole = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.6, 0.8), trimMat);
-  tvConsole.position.set(-4.5, 0.75, 7.4);
-  livingGroup.add(tvConsole);
-
-  const tvScreen = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.0, 0.1), furnitureMatDark);
-  tvScreen.position.set(-4.5, 2.4, 7.7);
-  livingGroup.add(tvScreen);
-  houseGroup.add(livingGroup);
-
-  // --- KITCHEN & DINING ---
-  const kitchenGroup = new THREE.Group();
-  const island = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.3, 1.8), furnitureMatLight);
-  island.position.set(4.5, 1.1, 4);
-  island.castShadow = true;
-  kitchenGroup.add(island);
-
-  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.15, 2.1), trimMat);
-  counterTop.position.set(4.5, 1.8, 4);
-  kitchenGroup.add(counterTop);
-
-  for (let x = 3; x <= 6; x += 1.5) {
-    const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.1, 12), furnitureMatOlive);
-    stool.position.set(x, 1.0, 5.4);
-    kitchenGroup.add(stool);
-  }
-
-  const diningTable = new THREE.Mesh(new THREE.BoxGeometry(4, 1.2, 2.4), trimMat);
-  diningTable.position.set(5, 1.05, -1);
-  kitchenGroup.add(diningTable);
-
-  for (let z of [-2.4, 0.4]) {
-    for (let x of [3.5, 6.5]) {
-      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.4, 0.7), furnitureMatDark);
-      chair.position.set(x, 1.15, z);
-      kitchenGroup.add(chair);
-    }
-  }
-
-  const cabinets = new THREE.Mesh(new THREE.BoxGeometry(8, 3.5, 1.2), furnitureMatDark);
-  cabinets.position.set(5, 2.2, 7.2);
-  kitchenGroup.add(cabinets);
-  houseGroup.add(kitchenGroup);
-
-  // --- MASTER BEDROOM ---
-  const bedGroup = new THREE.Group();
-  const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.7, 4.2), trimMat);
-  bedFrame.position.set(-5, 0.8, -5.5);
-  bedFrame.castShadow = true;
-  bedGroup.add(bedFrame);
-
-  const mattress = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.5, 3.8), furnitureMatLight);
-  mattress.position.set(-5, 1.2, -5.4);
-  bedGroup.add(mattress);
-
-  const duvet = new THREE.Mesh(new THREE.BoxGeometry(3.22, 0.1, 2.0), furnitureMatOlive);
-  duvet.position.set(-5, 1.46, -4.6);
-  bedGroup.add(duvet);
-
-  const headboard = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.2, 0.3), furnitureMatDark);
-  headboard.position.set(-5, 1.8, -7.6);
-  bedGroup.add(headboard);
-
-  const nightstandL = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.9), trimMat);
-  nightstandL.position.set(-7.4, 0.9, -7.2);
-  bedGroup.add(nightstandL);
-
-  const nightstandR = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.9), trimMat);
-  nightstandR.position.set(-2.6, 0.9, -7.2);
-  bedGroup.add(nightstandR);
-  houseGroup.add(bedGroup);
-
-  // 5. FIRST FLOOR BALCONY & SKY TERRACE
-  const terraceGeo = new THREE.BoxGeometry(20.4, 0.3, 6);
-  const terraceMat = new THREE.MeshStandardMaterial({ color: 0x9e734c, roughness: 0.6 });
-  const terrace = new THREE.Mesh(terraceGeo, terraceMat);
-  terrace.position.set(0, 6.4, 10);
-  houseGroup.add(terrace);
-  houseFloorMeshes.push(terrace);
-
-  const railingGeo = new THREE.BoxGeometry(20.4, 1.2, 0.08);
-  const railing = new THREE.Mesh(railingGeo, glassMat);
-  railing.position.set(0, 7.15, 12.9);
-  houseGroup.add(railing);
-
-  const patioSofa = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.7, 1.6), furnitureMatOlive);
-  patioSofa.position.set(0, 6.9, 10.5);
-  houseGroup.add(patioSofa);
-
-  // 6. ROOF GROUP
-  const roofGroup = new THREE.Group();
-  const roofSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(22, 0.5, 18),
-    new THREE.MeshStandardMaterial({ color: 0x2d3224, roughness: 0.65 })
-  );
-  roofSlab.position.set(0, 6.6, 0);
-  roofSlab.castShadow = true;
-  roofGroup.add(roofSlab);
-
-  const parapet = new THREE.Mesh(
-    new THREE.BoxGeometry(12, 2.5, 10),
-    new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.7 })
-  );
-  parapet.position.set(-2, 8.0, -2);
-  parapet.castShadow = true;
-  roofGroup.add(parapet);
-
-  const solarPanel = new THREE.Mesh(
-    new THREE.BoxGeometry(7, 0.1, 4),
-    new THREE.MeshStandardMaterial({ color: 0x1a2e40, metalness: 0.9, roughness: 0.2 })
-  );
-  solarPanel.position.set(-2, 9.3, -2);
-  roofGroup.add(solarPanel);
-  houseGroup.add(roofGroup);
-
-  // 7. INTERIOR WARM ILLUMINATION LIGHTS
-  const interiorLights = [];
-  const livingLight = new THREE.PointLight(0xffeedd, 1.5, 15);
-  livingLight.position.set(-4.5, 4.5, 3.5);
-  scene.add(livingLight);
-  interiorLights.push(livingLight);
-
-  const kitchenLight = new THREE.PointLight(0xffeedd, 1.5, 15);
-  kitchenLight.position.set(4.5, 4.5, 3.5);
-  scene.add(kitchenLight);
-  interiorLights.push(kitchenLight);
-
-  const bedLight = new THREE.PointLight(0xffeedd, 1.2, 12);
-  bedLight.position.set(-5, 4.5, -5.5);
-  scene.add(bedLight);
-  interiorLights.push(bedLight);
-
-  const terraceLight = new THREE.PointLight(0xffddaa, 1.2, 12);
-  terraceLight.position.set(0, 7.8, 8);
-  scene.add(terraceLight);
-  interiorLights.push(terraceLight);
-
-  const poolLight = new THREE.PointLight(0x00e1ff, 1.0, 10);
-  poolLight.position.set(-16, 0.1, 0);
-  scene.add(poolLight);
-
-  return { roofGroup, interiorLights, poolLight, houseFloorMeshes };
 }

@@ -19,6 +19,7 @@ import HavenNavbar from '../../components/haven/HavenNavbar';
 import HavenFooter from '../../components/haven/HavenFooter';
 import { propertiesAPI, transparencyAPI } from '../../services/api';
 import { getPropertyFallbackImage } from '../../utils/propertyImages';
+import { detectPropertyArchetype } from '../../utils/threeArchitectures';
 import Property3DViewerModal from '../../components/properties/Property3DViewerModal';
 import AreaIntelligenceTab from '../../components/transparency/AreaIntelligenceTab';
 import BlueprintFloorPlanTab from '../../components/transparency/BlueprintFloorPlanTab';
@@ -571,68 +572,138 @@ export default function PropertyDetailPage() {
               )}
 
               {/* Tab 2: 3D View */}
-              {activeTab === '3d' && (
-                <div className="space-y-6">
-                  <div className="bg-[#11141B] border border-[#1E2634] rounded-2xl p-6 lg:p-8">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-                      <div>
-                        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-                          <Compass className="w-6 h-6 text-emerald-400" />
-                          3D Architectural Digital Twin
-                        </h2>
-                        <p className="text-xs text-gray-400 mt-1">
-                          Full exterior grounds, dollhouse floor cutaways, and cursor-responsive first-person interior walkthrough.
-                        </p>
+              {activeTab === '3d' && (() => {
+                const arch = detectPropertyArchetype(property);
+                const archConfig = {
+                  plot: {
+                    title: 'Plotted Development 3D Digital Twin',
+                    badge: 'Survey Plotted Layout',
+                    desc: 'Accurate cadastral survey boundary stones (P1-P4), 40-foot wide asphalt road frontage, setback markers, and site engineering tripod.',
+                    features: [
+                      { title: '40-Ft Bitumen Access Road', desc: 'Asphalt surface with yellow centerlines, streetlights & avenue trees' },
+                      { title: 'Cadastral Survey Pillars', desc: 'Official red-capped RCC corner stones (NW, NE, SW, SE)' },
+                      { title: 'RERA Plotted Development', desc: 'Demarcated construction boundary with clear setback indicators' }
+                    ]
+                  },
+                  house: {
+                    title: 'Independent House G+1 3D Digital Twin',
+                    badge: 'G+1 Detached Residence',
+                    desc: 'Two-storey standalone home with private compound wall, entrance gate, car porch portico, terracotta pitched roof, and balcony.',
+                    features: [
+                      { title: 'Compound Wall & Gate', desc: 'Private perimeter wall with entrance pillars and dedicated car porch' },
+                      { title: 'Terracotta Mangalore Roof', desc: 'Kiln-baked clay tiles with traditional pitched architectural gables' },
+                      { title: 'Ground & First Floor Layout', desc: 'Formal living salon, modular kitchen, and first-floor open balcony' }
+                    ]
+                  },
+                  penthouse: {
+                    title: 'Sky Penthouse 3D Digital Twin',
+                    badge: 'High-Rise Sky Duplex',
+                    desc: 'High-elevation sky duplex with floor-to-ceiling glass curtain walls, Italian Carrara marble, mezzanine master suite, and private plunge pool.',
+                    features: [
+                      { title: 'Polished Carrara Marble', desc: 'High-gloss Italian veined marble throughout living salon' },
+                      { title: 'Cantilevered Sky Deck & Pool', desc: 'Private plunge pool with animated ripple reflections and glass railing' },
+                      { title: 'Mezzanine Master Suite', desc: 'Floating architectural staircase leading to upper mezzanine bedroom' }
+                    ]
+                  },
+                  commercial: {
+                    title: 'Corporate Executive Floor 3D Twin',
+                    badge: 'Commercial Office Floor',
+                    desc: 'Modern commercial floor with glazed curtain facade, acoustic ceiling grid, glass executive boardroom, and workstation pods.',
+                    features: [
+                      { title: 'Executive Boardroom', desc: 'Glass-enclosed boardroom with conference table and presentation wall' },
+                      { title: 'Reception & Workstations', desc: 'Open-plan workspace pods and executive corner suite' },
+                      { title: 'Acoustic Grid Lighting', desc: 'Even architectural ceiling illumination and downlights' }
+                    ]
+                  },
+                  heritage: {
+                    title: 'Colonial Heritage Estate 3D Twin',
+                    badge: 'Heritage Classical Estate',
+                    desc: 'Stately colonial architecture with Tuscan portico colonnade, classical pediment roof, antique hardwood floors, and grand hall.',
+                    features: [
+                      { title: 'Neoclassical Colonnade', desc: 'Monumental portico pillars supporting classical pediment' },
+                      { title: 'Antique Parquet Flooring', desc: 'Rich aged teak and rosewood natural hardwood planks' },
+                      { title: 'Grand Reception Hall', desc: 'Expansive colonial entertaining spaces and veranda' }
+                    ]
+                  },
+                  villa: {
+                    title: 'Contemporary Luxury Villa 3D Twin',
+                    badge: 'Architectural Estate Villa',
+                    desc: 'Multi-tiered horizontal modernist volumes, natural travertine stone, teakwood sun deck, 14m swimming pool, and tropical palms.',
+                    features: [
+                      { title: '14m Infinity Swimming Pool', desc: 'Real-time shimmering water reflections and underwater LED illumination' },
+                      { title: 'Travertine & Teak Facades', desc: 'Natural porous limestone cladding and weather-resistant teak paneling' },
+                      { title: 'Expansive Estate Grounds', desc: 'Manicured natural green lawn, tropical palms, and car portico' }
+                    ]
+                  }
+                }[arch] || {
+                  title: 'Architectural Digital Twin',
+                  badge: '3D Virtual Tour',
+                  desc: 'Full exterior grounds, dollhouse cutaway floorplan, and cursor-responsive first-person interior walkthrough.',
+                  features: [
+                    { title: 'Full Exterior Grounds', desc: '360 degree orbit inspection of grounds, driveway, and facade' },
+                    { title: 'Dollhouse Cutaway Mode', desc: 'Roof-lifted 3D spatial floorplan showing room circulation' },
+                    { title: 'Cursor Look & Walk', desc: 'First-person camera tracking cursor motion with click-to-walk' }
+                  ]
+                };
+
+                return (
+                  <div className="space-y-6">
+                    <div className="bg-[#11141B] border border-[#1E2634] rounded-2xl p-6 lg:p-8">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+                              <Compass className="w-6 h-6 text-emerald-400" />
+                              {archConfig.title}
+                            </h2>
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30 uppercase tracking-wider">
+                              {archConfig.badge}
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-400 mt-1">
+                            {archConfig.desc}
+                          </p>
+                        </div>
+
+                        <button
+                          onClick={() => setShow3DModal(true)}
+                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-950/40 cursor-pointer"
+                        >
+                          <Maximize2 className="w-4 h-4" />
+                          Launch Fullscreen 3D Twin
+                        </button>
                       </div>
 
-                      <button
-                        onClick={() => setShow3DModal(true)}
-                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-950/40 cursor-pointer"
-                      >
-                        <Maximize2 className="w-4 h-4" />
-                        Launch Fullscreen 3D Twin
-                      </button>
-                    </div>
-
-                    <div className="aspect-[16/9] relative rounded-xl overflow-hidden border border-[#232B38] bg-black/60 group flex items-center justify-center">
-                      <img
-                        src={property.image_url}
-                        alt="3D Preview"
-                        className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-all duration-700"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                      <button
-                        onClick={() => setShow3DModal(true)}
-                        className="relative z-10 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center gap-3 shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer border border-emerald-400/40"
-                      >
-                        <Compass className="w-5 h-5 text-emerald-200 animate-pulse" />
-                        Enter 3D Digital Twin &amp; Walk Inside
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-                      <div className="p-4 rounded-xl bg-[#161B24] border border-[#232B38]">
-                        <div className="text-xs font-semibold text-white">Full Exterior &amp; Grounds</div>
-                        <p className="text-[11px] text-gray-400 mt-1">
-                          360 degree orbit inspection of pool, lawn, driveway perimeter, and structural facade.
-                        </p>
+                      <div className="aspect-[16/9] relative rounded-xl overflow-hidden border border-[#232B38] bg-black/60 group flex items-center justify-center">
+                        <img
+                          src={property.image_url}
+                          alt="3D Preview"
+                          className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-all duration-700"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                        <button
+                          onClick={() => setShow3DModal(true)}
+                          className="relative z-10 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center gap-3 shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer border border-emerald-400/40"
+                        >
+                          <Compass className="w-5 h-5 text-emerald-200 animate-pulse" />
+                          Enter {archConfig.badge} &amp; Walk Inside
+                        </button>
                       </div>
-                      <div className="p-4 rounded-xl bg-[#161B24] border border-[#232B38]">
-                        <div className="text-xs font-semibold text-white">Dollhouse Cutaway Mode</div>
-                        <p className="text-[11px] text-gray-400 mt-1">
-                          Roof-removed spatial visualization showing room layouts, partitions, and floor circulation.
-                        </p>
-                      </div>
-                      <div className="p-4 rounded-xl bg-[#161B24] border border-[#232B38]">
-                        <div className="text-xs font-semibold text-white">Cursor Look &amp; Walk</div>
-                        <p className="text-[11px] text-gray-400 mt-1">
-                          Smooth first-person camera tracks cursor motion. Click floor or use arrows to walk.
-                        </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+                        {archConfig.features.map((feat, idx) => (
+                          <div key={idx} className="p-4 rounded-xl bg-[#161B24] border border-[#232B38]">
+                            <div className="text-xs font-semibold text-white">{feat.title}</div>
+                            <p className="text-[11px] text-gray-400 mt-1">
+                              {feat.desc}
+                            </p>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* Tab 3: Area & Ownership Intelligence */}
               {activeTab === 'area' && (

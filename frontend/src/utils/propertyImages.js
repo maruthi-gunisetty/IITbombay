@@ -196,7 +196,81 @@ export const HERITAGE_SVG = createSvgDataUri(`
   <path d="M370 360 v-70 a30 30 0 0 1 60 0 v70 z" fill="#3D4127" />
   <!-- Architectural Accent Label -->
   <rect x="250" y="390" width="300" height="28" rx="14" fill="#3D4127" />
-  <text x="400" y="409" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#D4DE95" text-anchor="middle" letter-spacing="1.5">GRUHA ANWESH HERITAGE ESTATE</text>
+  <text x="400" y="409" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#D4DE95" text-anchor="middle" letter-spacing="1.5">VESTORA HERITAGE RESIDENCE</text>
+</svg>
+`);
+
+// 6. Independent House (G+1 Residential Detached House)
+export const INDEPENDENT_HOUSE_SVG = createSvgDataUri(`
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="ihBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAFBF7" />
+      <stop offset="100%" stop-color="#E2E6D5" />
+    </linearGradient>
+    <linearGradient id="ihRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B34A26" />
+      <stop offset="100%" stop-color="#78280D" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#ihBg)" />
+  <!-- Compound Wall & Driveway -->
+  <rect x="120" y="320" width="560" height="40" fill="#D7DDD0" stroke="#3D4127" stroke-width="2" />
+  <rect x="340" y="315" width="120" height="45" fill="#3D4127" />
+  <line x1="80" y1="360" x2="720" y2="360" stroke="#3D4127" stroke-width="3" stroke-linecap="round" />
+  <!-- Ground Floor Structure -->
+  <rect x="220" y="210" width="360" height="110" rx="3" fill="#FFFFFF" stroke="#3D4127" stroke-width="2.5" />
+  <!-- First Floor Structure -->
+  <rect x="240" y="120" width="320" height="90" rx="3" fill="#F8F9FA" stroke="#3D4127" stroke-width="2.5" />
+  <!-- Terracotta Pitched Roof Gable -->
+  <polygon points="210,120 400,50 590,120" fill="url(#ihRoof)" stroke="#3D4127" stroke-width="2" />
+  <!-- First Floor Balcony & Railing -->
+  <rect x="360" y="145" width="170" height="65" fill="#D4DE95" fill-opacity="0.3" stroke="#3D4127" stroke-width="1.5" />
+  <!-- Car Porch Canopy -->
+  <polygon points="210,210 330,210 320,195 220,195" fill="url(#ihRoof)" />
+  <rect x="230" y="220" width="18" height="100" fill="#3D4127" />
+  <rect x="310" y="220" width="18" height="100" fill="#3D4127" />
+  <!-- Architectural Accent Label -->
+  <rect x="240" y="390" width="320" height="28" rx="14" fill="#636B2F" />
+  <text x="400" y="409" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.5">VESTORA INDEPENDENT HOUSE</text>
+</svg>
+`);
+
+// 7. Residential Plotted Development (Cadastral Survey Demarcations & Road)
+export const RESIDENTIAL_PLOT_SVG = createSvgDataUri(`
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="plotBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAFBF7" />
+      <stop offset="100%" stop-color="#E2E6D5" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#plotBg)" />
+  <!-- Survey Cadastral Grid -->
+  <g opacity="0.4" stroke="#BAC095" stroke-width="1" stroke-dasharray="4 4">
+    <path d="M0 80h800M0 160h800M0 240h800M0 320h800M100 0v450M200 0v450M300 0v450M400 0v450M500 0v450M600 0v450M700 0v450" />
+  </g>
+  <!-- 40-Ft Wide Asphalt Road in foreground -->
+  <rect x="80" y="300" width="640" height="60" fill="#2A2C2B" rx="2" />
+  <!-- Road Yellow Centerline -->
+  <line x1="80" y1="330" x2="720" y2="330" stroke="#F5B041" stroke-width="3" stroke-dasharray="16 12" />
+  <!-- Plot Demarcated Area -->
+  <rect x="220" y="90" width="360" height="200" fill="#636B2F" fill-opacity="0.15" stroke="#636B2F" stroke-width="2.5" stroke-dasharray="6 4" />
+  <!-- Corner RCC Survey Stones -->
+  <g fill="#D32F2F" stroke="#3D4127" stroke-width="1.5">
+    <circle cx="220" cy="90" r="7" />
+    <circle cx="580" cy="90" r="7" />
+    <circle cx="220" cy="290" r="7" />
+    <circle cx="580" cy="290" r="7" />
+  </g>
+  <!-- Dimension Indicators -->
+  <text x="400" y="80" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#3D4127" text-anchor="middle">40 FT FRONTAGE</text>
+  <text x="200" y="195" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#3D4127" text-anchor="middle" transform="rotate(-90 200 195)">60 FT DEPTH</text>
+  <text x="400" y="190" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#3D4127" text-anchor="middle">PLOT #42 · 2,400 SQ. FT.</text>
+  <text x="400" y="215" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#636B2F" text-anchor="middle">RERA APPROVED · G+2 CLEAR TITLE</text>
+  <!-- Architectural Accent Label -->
+  <rect x="240" y="390" width="320" height="28" rx="14" fill="#3D4127" />
+  <text x="400" y="409" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#D4DE95" text-anchor="middle" letter-spacing="1.5">VESTORA RESIDENTIAL PLOT</text>
 </svg>
 `);
 
@@ -204,17 +278,24 @@ export const HERITAGE_SVG = createSvgDataUri(`
 export const getPropertyFallbackImage = (propertyType = 'Apartment', title = '') => {
   const t = (propertyType || '').toLowerCase();
   const titleLower = (title || '').toLowerCase();
+  const combined = `${t} ${titleLower}`;
 
-  if (t.includes('villa') || titleLower.includes('villa')) {
+  if (combined.includes('plot') || combined.includes('land') || combined.includes('palms')) {
+    return RESIDENTIAL_PLOT_SVG;
+  }
+  if (combined.includes('independent house') || combined.includes('nilayam') || combined.includes('cottage') || combined.includes('independent')) {
+    return INDEPENDENT_HOUSE_SVG;
+  }
+  if (combined.includes('villa') || combined.includes('sanctuary') || combined.includes('sea face') || combined.includes('compound') || combined.includes('magnolias')) {
     return VILLA_SVG;
   }
-  if (t.includes('penthouse') || titleLower.includes('penthouse') || titleLower.includes('sky')) {
+  if (combined.includes('penthouse') || combined.includes('sky') || combined.includes('duplex')) {
     return PENTHOUSE_SVG;
   }
-  if (t.includes('commercial') || t.includes('office') || titleLower.includes('commercial')) {
+  if (combined.includes('commercial') || combined.includes('office') || combined.includes('executive floor') || combined.includes('gateway')) {
     return COMMERCIAL_SVG;
   }
-  if (t.includes('historic') || t.includes('heritage') || titleLower.includes('heritage') || titleLower.includes('colonial')) {
+  if (combined.includes('historic') || combined.includes('heritage') || combined.includes('colonial') || combined.includes('malabar')) {
     return HERITAGE_SVG;
   }
   return APARTMENT_SVG;
