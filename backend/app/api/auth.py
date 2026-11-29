@@ -14,7 +14,22 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 def register(user_in: UserCreate):
     existing = repo.get_user_by_email(user_in.email)
     if existing:
-        raise HTTPException(status_code=400, detail="Account with this email already exists")
+        # For seamless demo & hackathon testing: if account exists, log user straight in
+        token = create_access_token(data={"sub": str(existing["id"]), "email": existing["email"], "role": existing["account_type"]})
+        return {
+            "access_token": token,
+            "token_type": "bearer",
+            "user": {
+                "id": existing["id"],
+                "full_name": existing["full_name"],
+                "email": existing["email"],
+                "phone_number": existing.get("phone_number"),
+                "account_type": existing["account_type"],
+                "is_active": bool(existing.get("is_active", 1)),
+                "is_verified": bool(existing.get("is_verified", 1)),
+                "created_at": existing.get("created_at")
+            }
+        }
 
     account_type = user_in.account_type
     if account_type == "Admin":
