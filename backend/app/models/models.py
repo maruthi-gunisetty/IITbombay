@@ -61,6 +61,8 @@ class Property(Base):
     valuations = relationship("PropertyValuation", back_populates="property")
     loan_applications = relationship("LoanApplication", back_populates="property")
     fraud_flags = relationship("FraudFlag", back_populates="property")
+    transparency = relationship("PropertyTransparency", back_populates="property", uselist=False)
+    legal_documents = relationship("PropertyLegalDocument", back_populates="property")
 
 class PropertyValuation(Base):
     __tablename__ = "property_valuations"
@@ -313,3 +315,52 @@ class ConsentRecord(Base):
     consent_version = Column(String(30), default="v1.0")
     granted_at = Column(DateTime, default=datetime.datetime.utcnow)
     ip_address = Column(String(50), default="127.0.0.1")
+
+class PropertyTransparency(Base):
+    __tablename__ = "property_transparency"
+
+    id = Column(Integer, primary_key=True, index=True)
+    property_id = Column(Integer, ForeignKey("properties.id"), unique=True, nullable=False)
+    property_classification = Column(String(50), default="Apartment") # Apartment, Villa, Independent House, Residential Plot
+    carpet_area_sqft = Column(Float, nullable=False)
+    built_up_area_sqft = Column(Float, nullable=False)
+    super_built_up_area_sqft = Column(Float, nullable=False)
+    carpet_area_sqm = Column(Float, nullable=False)
+    built_up_area_sqm = Column(Float, nullable=False)
+    super_built_up_area_sqm = Column(Float, nullable=False)
+    usable_percentage = Column(Float, nullable=False)
+    loading_percentage = Column(Float, nullable=False)
+    area_explanation = Column(Text, nullable=False)
+    area_distribution = Column(JSON, default=dict)
+    blueprint_available = Column(Boolean, default=True)
+    blueprint_url = Column(String(500), nullable=True)
+    blueprint_source = Column(String(100), default="Architectural Approved Drawing")
+    room_dimensions = Column(JSON, default=list)
+    floor_layouts = Column(JSON, default=list)
+    property_type_details = Column(JSON, default=dict)
+    uds_details = Column(JSON, default=dict)
+    rera_details = Column(JSON, default=dict)
+    mortgage_details = Column(JSON, default=dict)
+    risk_report = Column(JSON, default=dict)
+    documents = Column(JSON, default=list)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+    property = relationship("Property", back_populates="transparency")
+
+class PropertyLegalDocument(Base):
+    __tablename__ = "property_legal_documents"
+
+    id = Column(Integer, primary_key=True, index=True)
+    property_id = Column(Integer, ForeignKey("properties.id"), nullable=False)
+    document_type = Column(String(100), nullable=False)
+    document_title = Column(String(200), nullable=False)
+    file_name = Column(String(255), nullable=False)
+    file_url = Column(String(500), nullable=False)
+    file_size_kb = Column(Float, default=0.0)
+    verification_status = Column(String(50), default="Verified") # Verified, Pending Review, Discrepancy Found
+    extracted_fields = Column(JSON, default=dict)
+    discrepancies = Column(JSON, default=list)
+    uploaded_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    property = relationship("Property", back_populates="legal_documents")

@@ -9,7 +9,7 @@ from backend.app.database.repo import repo
 from backend.app.security.crypto import hash_password
 from backend.app.api import (
     auth, properties, valuation, loans, risk, documents,
-    fraud, market, reports, ai, admin, notifications, compliance
+    fraud, market, reports, ai, admin, notifications, compliance, transparency
 )
 from backend.app.api.deps import get_current_user
 
@@ -47,6 +47,7 @@ app.include_router(ai.router, prefix=settings.API_V1_STR)
 app.include_router(admin.router, prefix=settings.API_V1_STR)
 app.include_router(notifications.router, prefix=settings.API_V1_STR)
 app.include_router(compliance.router, prefix=settings.API_V1_STR)
+app.include_router(transparency.router, prefix=settings.API_V1_STR)
 
 @app.get("/api/health")
 def health_check():

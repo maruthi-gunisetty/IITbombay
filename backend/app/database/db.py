@@ -334,6 +334,57 @@ def init_db():
     )
     """)
 
+    # VESTORA Property Transparency Intelligence table
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS property_transparency (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        property_id INTEGER UNIQUE NOT NULL,
+        property_classification TEXT NOT NULL DEFAULT 'Apartment',
+        carpet_area_sqft REAL NOT NULL,
+        built_up_area_sqft REAL NOT NULL,
+        super_built_up_area_sqft REAL NOT NULL,
+        carpet_area_sqm REAL NOT NULL,
+        built_up_area_sqm REAL NOT NULL,
+        super_built_up_area_sqm REAL NOT NULL,
+        usable_percentage REAL NOT NULL,
+        loading_percentage REAL NOT NULL,
+        area_explanation TEXT NOT NULL,
+        area_distribution TEXT DEFAULT '{}',
+        blueprint_available INTEGER NOT NULL DEFAULT 1,
+        blueprint_url TEXT,
+        blueprint_source TEXT DEFAULT 'Architectural Approved Drawing',
+        room_dimensions TEXT DEFAULT '[]',
+        floor_layouts TEXT DEFAULT '[]',
+        property_type_details TEXT DEFAULT '{}',
+        uds_details TEXT DEFAULT '{}',
+        rera_details TEXT DEFAULT '{}',
+        mortgage_details TEXT DEFAULT '{}',
+        risk_report TEXT DEFAULT '{}',
+        documents TEXT DEFAULT '[]',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE
+    )
+    """)
+
+    # Property Legal Documents & AI Extraction table
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS property_legal_documents (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        property_id INTEGER NOT NULL,
+        document_type TEXT NOT NULL,
+        document_title TEXT NOT NULL,
+        file_name TEXT NOT NULL,
+        file_url TEXT NOT NULL,
+        file_size_kb REAL DEFAULT 0.0,
+        verification_status TEXT DEFAULT 'Verified',
+        extracted_fields TEXT DEFAULT '{}',
+        discrepancies TEXT DEFAULT '[]',
+        uploaded_at TEXT NOT NULL,
+        FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE
+    )
+    """)
+
     conn.commit()
     conn.close()
 

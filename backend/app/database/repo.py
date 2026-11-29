@@ -864,4 +864,190 @@ class Repository:
             "reports_generated": reports
         }
 
+    # VESTORA Property Transparency Intelligence
+    @staticmethod
+    def get_property_transparency(property_id: int) -> Optional[Dict[str, Any]]:
+        conn = get_connection()
+        c = conn.cursor()
+        c.execute("SELECT * FROM property_transparency WHERE property_id = ?", (property_id,))
+        row = c.fetchone()
+        conn.close()
+        if not row:
+            return None
+        json_fields = [
+            "area_distribution", "room_dimensions", "floor_layouts",
+            "property_type_details", "uds_details", "rera_details",
+            "mortgage_details", "risk_report", "documents"
+        ]
+        for field in json_fields:
+            if isinstance(row.get(field), str):
+                try:
+                    row[field] = json.loads(row[field])
+                except Exception:
+                    row[field] = {} if "details" in field or "report" in field or "distribution" in field else []
+
+        # Ensure buyer_protection_report is also populated for frontend consistency
+        if "risk_report" in row and row["risk_report"]:
+            row["buyer_protection_report"] = row["risk_report"]
+        elif "buyer_protection_report" in row and row["buyer_protection_report"]:
+            row["risk_report"] = row["buyer_protection_report"]
+        return row
+
+    @staticmethod
+    def save_property_transparency(property_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
+        conn = get_connection()
+        c = conn.cursor()
+        now = datetime.utcnow().isoformat()
+        
+        # Check if exists
+        c.execute("SELECT id FROM property_transparency WHERE property_id = ?", (property_id,))
+        existing = c.fetchone()
+
+        json_fields = {
+            "area_distribution": json.dumps(data.get("area_distribution", {})),
+            "room_dimensions": json.dumps(data.get("room_dimensions", [])),
+            "floor_layouts": json.dumps(data.get("floor_layouts", [])),
+            "property_type_details": json.dumps(data.get("property_type_details", {})),
+            "uds_details": json.dumps(data.get("uds_details", {})),
+            "rera_details": json.dumps(data.get("rera_details", {})),
+            "mortgage_details": json.dumps(data.get("mortgage_details", {})),
+            "risk_report": json.dumps(data.get("risk_report") or data.get("buyer_protection_report") or {}),
+            "documents": json.dumps(data.get("documents", []))
+        }
+
+        if existing:
+            c.execute("""
+                UPDATE property_transparency SET
+                    property_classification = ?, carpet_area_sqft = ?, built_up_area_sqft = ?,
+                    super_built_up_area_sqft = ?, carpet_area_sqm = ?, built_up_area_sqm = ?,
+                    super_built_up_area_sqm = ?, usable_percentage = ?, loading_percentage = ?,
+                    area_explanation = ?, area_distribution = ?, blueprint_available = ?,
+                    blueprint_url = ?, blueprint_source = ?, room_dimensions = ?,
+                    floor_layouts = ?, property_type_details = ?, uds_details = ?,
+                    rera_details = ?, mortgage_details = ?, risk_report = ?, documents = ?,
+                    updated_at = ?
+                WHERE property_id = ?
+            """, (
+                data.get("property_classification", "Apartment"),
+                float(data.get("carpet_area_sqft", 0)),
+                float(data.get("built_up_area_sqft", 0)),
+                float(data.get("super_built_up_area_sqft", 0)),
+                float(data.get("carpet_area_sqm", 0)),
+                float(data.get("built_up_area_sqm", 0)),
+                float(data.get("super_built_up_area_sqm", 0)),
+                float(data.get("usable_percentage", 0)),
+                float(data.get("loading_percentage", 0)),
+                data.get("area_explanation", ""),
+                json_fields["area_distribution"],
+                1 if data.get("blueprint_available", True) else 0,
+                data.get("blueprint_url"),
+                data.get("blueprint_source", "Architectural Approved Drawing"),
+                json_fields["room_dimensions"],
+                json_fields["floor_layouts"],
+                json_fields["property_type_details"],
+                json_fields["uds_details"],
+                json_fields["rera_details"],
+                json_fields["mortgage_details"],
+                json_fields["risk_report"],
+                json_fields["documents"],
+                now,
+                property_id
+            ))
+        else:
+            c.execute("""
+                INSERT INTO property_transparency (
+                    property_id, property_classification, carpet_area_sqft, built_up_area_sqft,
+                    super_built_up_area_sqft, carpet_area_sqm, built_up_area_sqm, super_built_up_area_sqm,
+                    usable_percentage, loading_percentage, area_explanation, area_distribution,
+                    blueprint_available, blueprint_url, blueprint_source, room_dimensions,
+                    floor_layouts, property_type_details, uds_details, rera_details,
+                    mortgage_details, risk_report, documents, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                property_id,
+                data.get("property_classification", "Apartment"),
+                float(data.get("carpet_area_sqft", 0)),
+                float(data.get("built_up_area_sqft", 0)),
+                float(data.get("super_built_up_area_sqft", 0)),
+                float(data.get("carpet_area_sqm", 0)),
+                float(data.get("built_up_area_sqm", 0)),
+                float(data.get("super_built_up_area_sqm", 0)),
+                float(data.get("usable_percentage", 0)),
+                float(data.get("loading_percentage", 0)),
+                data.get("area_explanation", ""),
+                json_fields["area_distribution"],
+                1 if data.get("blueprint_available", True) else 0,
+                data.get("blueprint_url"),
+                data.get("blueprint_source", "Architectural Approved Drawing"),
+                json_fields["room_dimensions"],
+                json_fields["floor_layouts"],
+                json_fields["property_type_details"],
+                json_fields["uds_details"],
+                json_fields["rera_details"],
+                json_fields["mortgage_details"],
+                json_fields["risk_report"],
+                json_fields["documents"],
+                now, now
+            ))
+
+        conn.commit()
+        conn.close()
+        return Repository.get_property_transparency(property_id)
+
+    @staticmethod
+    def list_property_legal_documents(property_id: int) -> List[Dict[str, Any]]:
+        conn = get_connection()
+        c = conn.cursor()
+        c.execute("SELECT * FROM property_legal_documents WHERE property_id = ? ORDER BY id DESC", (property_id,))
+        rows = c.fetchall()
+        conn.close()
+        for r in rows:
+            for field in ["extracted_fields", "discrepancies"]:
+                if isinstance(r.get(field), str):
+                    try:
+                        r[field] = json.loads(r[field])
+                    except Exception:
+                        r[field] = {} if field == "extracted_fields" else []
+        return rows
+
+    @staticmethod
+    def create_property_legal_document(property_id: int, doc_data: Dict[str, Any]) -> Dict[str, Any]:
+        conn = get_connection()
+        c = conn.cursor()
+        now = datetime.utcnow().isoformat()
+        c.execute("""
+            INSERT INTO property_legal_documents (
+                property_id, document_type, document_title, file_name, file_url,
+                file_size_kb, verification_status, extracted_fields, discrepancies, uploaded_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            property_id,
+            doc_data["document_type"],
+            doc_data["document_title"],
+            doc_data["file_name"],
+            doc_data.get("file_url", ""),
+            float(doc_data.get("file_size_kb", 0.0)),
+            doc_data.get("verification_status", "Verified"),
+            json.dumps(doc_data.get("extracted_fields", {})),
+            json.dumps(doc_data.get("discrepancies", [])),
+            now
+        ))
+        doc_id = c.lastrowid
+        conn.commit()
+        conn.close()
+        
+        # Fetch newly created doc
+        conn = get_connection()
+        c = conn.cursor()
+        c.execute("SELECT * FROM property_legal_documents WHERE id = ?", (doc_id,))
+        row = c.fetchone()
+        conn.close()
+        for field in ["extracted_fields", "discrepancies"]:
+            if isinstance(row.get(field), str):
+                try:
+                    row[field] = json.loads(row[field])
+                except Exception:
+                    row[field] = {} if field == "extracted_fields" else []
+        return row
+
 repo = Repository()
