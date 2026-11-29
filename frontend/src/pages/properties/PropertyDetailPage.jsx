@@ -13,7 +13,8 @@ import {
   ExternalLink,
   AlertTriangle,
   Building2,
-  Maximize2
+  Maximize2,
+  ArrowLeft
 } from 'lucide-react';
 import HavenNavbar from '../../components/haven/HavenNavbar';
 import HavenFooter from '../../components/haven/HavenFooter';
@@ -255,6 +256,20 @@ export default function PropertyDetailPage() {
         <div className="border-b border-[#1E2634] bg-[#0E121B]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-3 flex items-center justify-between text-xs text-gray-400">
             <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  if (window.history.length > 1) {
+                    navigate(-1);
+                  } else {
+                    navigate('/properties');
+                  }
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161B24] hover:bg-[#1E2634] border border-[#232B38] text-xs font-semibold text-gray-200 hover:text-white transition-colors cursor-pointer mr-2 shadow-sm"
+                title="Go Back"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </button>
               <Link to="/" className="hover:text-emerald-400">Gruha Anwesh</Link>
               <span>/</span>
               <Link to="/catalog" className="hover:text-white">Properties Catalog</Link>
