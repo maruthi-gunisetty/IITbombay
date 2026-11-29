@@ -10,17 +10,13 @@ from backend.app.database.repo import repo
 router = APIRouter(prefix="/properties", tags=["VESTORA Property Transparency Intelligence"])
 
 class UDSCalculationRequest(BaseModel):
-    total_project_land_area_sqft: Optional[float] = None
-    total_project_land_sqft: Optional[float] = None
-    individual_super_built_up_sqft: Optional[float] = None
-    flat_super_built_up_sqft: Optional[float] = None
-    total_super_built_up_all_flats_sqft: Optional[float] = None
-    total_scheme_super_built_up_sqft: Optional[float] = None
+    total_project_land_area_sqft: float
+    individual_super_built_up_sqft: float
+    total_super_built_up_all_flats_sqft: float
     total_flats: Optional[int] = 100
 
 class AskAIRequest(BaseModel):
-    query: Optional[str] = None
-    question: Optional[str] = None
+    query: str
 
 @router.get("/{property_id}/transparency")
 def get_property_transparency(
@@ -46,16 +42,11 @@ def calculate_uds_custom(
     """
     Dynamically recalculates UDS based on custom or updated developer land allocations.
     """
-    land_area = req.total_project_land_area_sqft or req.total_project_land_sqft or 87120.0
-    indiv_super = req.individual_super_built_up_sqft or req.flat_super_built_up_sqft or 2000.0
-    scheme_super = req.total_super_built_up_all_flats_sqft or req.total_scheme_super_built_up_sqft or (indiv_super * 100)
-    flats = req.total_flats or 100
-
     result = transparency_service.calculate_uds(
-        total_project_land_area_sqft=float(land_area),
-        individual_super_built_up_sqft=float(indiv_super),
-        total_super_built_up_all_flats_sqft=float(scheme_super),
-        total_flats=int(flats)
+        total_project_land_area_sqft=req.total_project_land_area_sqft,
+        individual_super_built_up_sqft=req.individual_super_built_up_sqft,
+        total_super_built_up_all_flats_sqft=req.total_super_built_up_all_flats_sqft,
+        total_flats=req.total_flats or 100
     )
     return result
 
@@ -161,11 +152,11 @@ def ask_vestora_ai(
     if not prop:
         raise HTTPException(status_code=404, detail="Property not found")
 
-    user_query = req.query or req.question or ""
-    answer = transparency_service.answer_property_query(property_id, user_query)
+    answer = transparency_service.answer_property_query(property_id, req.query)
     return {
         "property_id": property_id,
-        "query": user_query,
+        "query": req.query,
         "answer": answer,
         "provider": "VESTORA Intelligence Engine"
     }
+

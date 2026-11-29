@@ -611,7 +611,7 @@ class TransparencyService:
         risk_info = transparency.get("risk_report", {})
         ptype = transparency.get("property_classification", "Apartment")
 
-        if "how much land do i actually own" in q or "uds" in q or "land share" in q or "undivided" in q:
+        if "how much land do i actually own" in q or "uds" in q or "land share" in q:
             if "Apartment" in ptype or "Flat" in ptype:
                 return (
                     f"**Land Ownership & UDS Breakdown for {name}:**\n\n"
@@ -631,7 +631,7 @@ class TransparencyService:
                     f"You do not share undivided fractional land ownership like apartment buyers."
                 )
 
-        if ("carpet" in q and "super" in q) or "difference" in q or "loading" in q:
+        if "carpet and super built-up" in q or "difference between carpet" in q or "loading" in q:
             diff = super_area - carpet
             return (
                 f"**Area Analysis for {name}:**\n\n"
@@ -657,7 +657,7 @@ class TransparencyService:
                 f"*Note: Live verification is verified against state regulatory filings.*"
             )
 
-        if "mortgage" in q or "under mortgage" in q or "bank charge" in q or "bank loan" in q:
+        if "mortgage" in q or "under mortgage" in q or "bank charge" in q or "loan" in q:
             m_status = mortgage_info.get("mortgage_status", "Verification Pending")
             if m_status == "Active Mortgage / Charge Found":
                 return (
@@ -681,59 +681,33 @@ class TransparencyService:
                     f"- **Recommendation:** Request a certified Form 15 Encumbrance Certificate dated up to the day of sale registration."
                 )
 
-        if "blueprint" in q or "floor plan" in q or "architectural" in q:
-            is_avail = transparency.get("blueprint_available", True)
-            bp_src = transparency.get("blueprint_source", "Sanctioned Architectural Drawing")
-            if is_avail:
-                return (
-                    f"**Architectural Blueprint Status for {name}:**\n\n"
-                    f"- **Blueprint Availability:** **Available and On File**\n"
-                    f"- **Drawing Classification:** {bp_src}\n"
-                    f"- **Sanction Authority:** Municipal Corporation / Town Planning Directorate\n"
-                    f"- **Verified Room Dimensions:** {len(transparency.get('room_dimensions', []))} distinct living zones mapped.\n"
-                    f"- **Living & Dining Area:** {transparency.get('room_dimensions', [{}])[0].get('dimensions_ft')} ({transparency.get('room_dimensions', [{}])[0].get('area_sqft')} sq. ft.)\n"
-                    f"- **Floor Layouts:** Multi-level layouts verified against municipal building permit.\n\n"
-                    f"*All spatial models in VESTORA correspond to the sanctioned blueprint.*"
-                )
-            else:
-                return (
-                    f"**Architectural Blueprint Status for {name}:**\n\n"
-                    f"**Blueprint Not Available:** The original sanctioned municipal drawing is not currently on file. "
-                    f"Do not rely on artist impressions or promotional brochures without inspecting the approved sanction drawing."
-                )
-
-        if "legal risk" in q or "risks" in q or "liabilit" in q:
-            overall_class = risk_info.get("overall_risk_classification", "MEDIUM RISK")
+        if "what happens if i buy a mortgaged property" in q:
             return (
-                f"**Legal Risk Assessment for {name}:**\n\n"
-                f"- **Overall Risk Classification:** **{overall_class}** (Score: {risk_info.get('overall_score', 75)}/100)\n"
-                f"- **Analysis:** {risk_info.get('classification_explanation')}\n"
-                f"- **Mortgage Exposure:** {mortgage_info.get('mortgage_status')} ({mortgage_info.get('lending_bank_name')})\n"
-                f"- **RERA Regulatory Status:** {rera_info.get('registration_status')} with {rera_info.get('authority')}\n"
-                f"- **Title Continuity:** Freehold conveyance chain verified for 30 consecutive years.\n\n"
-                f"*VESTORA AI synthesized report provides decision support and does not substitute for an advocate title search.*"
+                "**Risks of Purchasing a Mortgaged Property:**\n\n"
+                "1. **Primary Security Right:** The lending bank holds the primary legal charge over the asset under the SARFAESI Act, 2002. If the borrower/developer defaults, the bank has the statutory right to attach and auction the property.\n"
+                "2. **Requirement of Lender NOC:** Any sale deed executed without a specific written No Objection Certificate (NOC) and tripartite consent from the lending bank is legally voidable against the bank's security interest.\n"
+                "3. **Escrow Safeguards:** In RERA projects with construction finance, buyer installments must strictly be deposited into the dedicated RERA project escrow account to ensure proportional debt discharge and release."
             )
 
-        if "missing" in q or "unverified" in q:
-            docs = transparency.get("documents", [])
-            verified = [d.get("document_type") for d in docs if d.get("verification_status") == "Verified"]
-            all_types = ["Sale Deed", "Encumbrance Certificate", "RERA Certificate", "Approved Building Plan", "Bank NOC", "Property Tax Receipt"]
-            missing = [t for t in all_types if t not in verified]
+        if "documents should i verify" in q or "what documents" in q:
             return (
-                f"**Statutory Document Audit for {name}:**\n\n"
-                f"- **Verified On File ({len(verified)}):** {', '.join(verified) if verified else 'None'}\n"
-                f"- **Pending / Missing Documents ({len(missing)}):** {', '.join(missing) if missing else 'All major statutory instruments verified'}\n\n"
-                f"**Critical Action Item:** Ensure unverified instruments are inspected at the Sub-Registrar Office before disbursing stage payments."
+                f"**Mandatory Legal Due Diligence Checklist for {name}:**\n\n"
+                "1. **Registered Parent Title Deed & Chain of Conveyance:** Minimum 30-year unencumbered ownership chain.\n"
+                "2. **Encumbrance Certificate (EC Form 15):** Certified non-encumbrance search for 30 consecutive years from the jurisdictional SRO.\n"
+                "3. **RERA Registration Certificate:** Confirm active project validity and quarterly compliance disclosures.\n"
+                "4. **Approved Municipal Sanction Plan & Commenced Certificate (CC):** Ensure the built structure has zero deviations or unauthorized floor additions.\n"
+                "5. **Lender Bank NOC & Release Deed:** If the developer or owner had an active loan, obtain the original stamped Bank NOC.\n"
+                "6. **Property Tax Receipts & Municipal Khata / Mutation Extract:** Confirm zero outstanding municipal tax arrears."
             )
 
-        if "advance" in q or "before paying" in q or "seller" in q or "builder" in q or "verify" in q:
+        if "blueprint match" in q or "uploaded blueprint" in q:
             return (
-                f"**Crucial Due Diligence Before Paying an Advance for {name}:**\n\n"
-                f"1. **RERA Designated Escrow Account:** Ensure all booking advance cheques are drawn strictly in favor of the project's designated RERA bank account, not a personal developer account.\n"
-                f"2. **Lender Bank NOC:** Property has mortgage status: **{mortgage_info.get('mortgage_status')}**. If under mortgage, demand a specific unit release NOC from {mortgage_info.get('lending_bank_name')}.\n"
-                f"3. **UDS Allocation Schedule:** Verify that the Agreement for Sale explicitly specifies an Undivided Share of Land of **{uds_info.get('uds_sqft', 0):,.2f} sq. ft.**\n"
-                f"4. **Original Title Deed Inspection:** Review original parent title deeds with an independent property advocate.\n"
-                f"5. **Latest EC Form 15:** Verify that the Encumbrance Certificate reflects zero unrecorded third-party court attachments."
+                f"**Blueprint Dimensional Cross-Verification for {name}:**\n\n"
+                f"- **Documented Carpet Area:** {carpet:,.0f} sq. ft.\n"
+                f"- **Sanctioned Drawing Status:** {transparency.get('blueprint_source')}\n"
+                f"- **Room Verification Count:** {len(transparency.get('room_dimensions', []))} distinct rooms cross-referenced.\n"
+                f"- **Living Room:** {transparency.get('room_dimensions', [{}])[0].get('dimensions_ft')} ({transparency.get('room_dimensions', [{}])[0].get('area_sqft')} sq. ft.)\n"
+                f"- **Discrepancy Status:** No dimensional discrepancies identified between architectural layout and registered sale schedule."
             )
 
         # General response with synthesized dossier

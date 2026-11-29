@@ -885,12 +885,6 @@ class Repository:
                     row[field] = json.loads(row[field])
                 except Exception:
                     row[field] = {} if "details" in field or "report" in field or "distribution" in field else []
-
-        # Ensure buyer_protection_report is also populated for frontend consistency
-        if "risk_report" in row and row["risk_report"]:
-            row["buyer_protection_report"] = row["risk_report"]
-        elif "buyer_protection_report" in row and row["buyer_protection_report"]:
-            row["risk_report"] = row["buyer_protection_report"]
         return row
 
     @staticmethod
@@ -911,7 +905,7 @@ class Repository:
             "uds_details": json.dumps(data.get("uds_details", {})),
             "rera_details": json.dumps(data.get("rera_details", {})),
             "mortgage_details": json.dumps(data.get("mortgage_details", {})),
-            "risk_report": json.dumps(data.get("risk_report") or data.get("buyer_protection_report") or {}),
+            "risk_report": json.dumps(data.get("risk_report", {})),
             "documents": json.dumps(data.get("documents", []))
         }
 

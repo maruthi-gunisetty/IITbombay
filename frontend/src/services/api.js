@@ -52,19 +52,13 @@ export const propertiesAPI = {
 
 export const transparencyAPI = {
   get: (propertyId) => api.get(`/properties/${propertyId}/transparency`),
-  calculateUds: (propertyId, data) => api.post(`/properties/${propertyId}/calculate-uds`, data),
   calculateUDS: (propertyId, data) => api.post(`/properties/${propertyId}/calculate-uds`, data),
   getBuyerReport: (propertyId) => api.get(`/properties/${propertyId}/buyer-protection-report`),
-  getBuyerProtectionReport: (propertyId) => api.get(`/properties/${propertyId}/buyer-protection-report`),
-  listDocuments: (propertyId) => api.get(`/properties/${propertyId}/documents`),
   getDocuments: (propertyId) => api.get(`/properties/${propertyId}/documents`),
   uploadDocument: (propertyId, formData) => api.post(`/properties/${propertyId}/documents/upload`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   }),
-  askAI: (propertyId, queryOrQuestion) => {
-    const q = typeof queryOrQuestion === 'string' ? queryOrQuestion : (queryOrQuestion?.query || queryOrQuestion?.question || '');
-    return api.post(`/properties/${propertyId}/ask-ai`, { query: q });
-  }
+  askAI: (propertyId, query) => api.post(`/properties/${propertyId}/ask-ai`, { query })
 };
 
 export const valuationAPI = {
