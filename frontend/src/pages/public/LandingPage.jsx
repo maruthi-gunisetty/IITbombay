@@ -256,17 +256,11 @@ export default function LandingPage() {
 
               {/* Master Headline */}
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#3D4127] tracking-tight leading-[1.15]">
-                Transform Property Data Into <br className="hidden sm:inline" />
+                House is the dream of every person{' '}
                 <span className="bg-gradient-to-r from-[#636B2F] via-[#3D4127] to-[#636B2F] bg-clip-text text-transparent">
-                  Smarter Lending Decisions.
+                  we help us in searching it
                 </span>
               </h1>
-
-              {/* Subtitle */}
-              <p className="text-[#5A613A] text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-                An intelligent real estate and fintech platform combining AI-powered property valuation, 
-                mortgage underwriting, risk intelligence, and document verification.
-              </p>
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
