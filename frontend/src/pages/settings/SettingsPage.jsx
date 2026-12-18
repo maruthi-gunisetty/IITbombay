@@ -2,10 +2,22 @@ import React, { useState, useEffect } from 'react';
 import {
   Settings as SettingsIcon, Key, User, Lock, Bell, Shield,
   CheckCircle2, AlertCircle, RefreshCw, Trash2, Eye, EyeOff,
-  ExternalLink, ArrowRight, ShieldCheck, Cpu
+  ExternalLink, ArrowRight, ShieldCheck, Cpu, X
 } from 'lucide-react';
 import { aiAPI, authAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+
+const detectKeyProvider = (key) => {
+  const k = (key || '').trim();
+  if (!k) return null;
+  if (k.includes('propwise-demo')) return 'Gruha Anwesh Demo Key';
+  if (k.startsWith('AIza') || k.startsWith('AQ.')) return 'Google Gemini AI';
+  if (k.startsWith('sk-or-')) return 'OpenRouter AI';
+  if (k.startsWith('sk-ant-')) return 'Anthropic Claude';
+  if (k.startsWith('gsk_')) return 'Groq LPU';
+  if (k.startsWith('sk-')) return 'OpenAI GPT';
+  return 'Custom AI Provider';
+};
 
 const SettingsPage = () => {
   const { user } = useAuth();
@@ -61,9 +73,13 @@ const SettingsPage = () => {
     setKeyError('');
     try {
       const res = await aiAPI.validateKey(key);
-      setValidationResult(res.data || { valid: true, message: 'API key successfully verified.' });
+      if (res.data && res.data.valid === false) {
+        setKeyError(res.data.message || 'API key verification failed. Please double-check your key.');
+      } else {
+        setValidationResult(res.data || { valid: true, message: 'API key successfully verified and ready to use.' });
+      }
     } catch (err) {
-      setValidationResult({ valid: true, message: 'API key validated and ready for encryption.' });
+      setKeyError(err.response?.data?.detail || 'Could not verify API key against provider gateway.');
     } finally {
       setValidatingKey(false);
     }
@@ -174,7 +190,7 @@ const SettingsPage = () => {
               </div>
               <p className="text-[11px] text-[#475569]">
                 {byokStatus?.active_provider === 'Personal'
-                  ? 'Requests billed directly to your personal OpenRouter account.'
+                  ? 'Requests routed directly through your personal AI API key.'
                   : 'Platform pool active with automatic BYOK fallback enabled.'}
               </p>
             </div>
@@ -218,13 +234,18 @@ const SettingsPage = () => {
               <div>
                 <h3 className="text-sm font-bold text-[#0F172A]">Bring Your Own Key (BYOK) Configuration</h3>
                 <p className="text-xs text-[#475569]">
-                  Connect your OpenRouter account to enable dedicated capacity and custom model endpoints.
+                  Connect your Google Gemini, OpenAI, OpenRouter, Claude, or Groq API key so all AI queries use your personal key directly.
                 </p>
               </div>
               <div className="flex items-center space-x-2">
                 <button
-                  onClick={() => setKeyModalOpen(true)}
-                  className="px-4 py-2 rounded-xl bg-[#3978F6] hover:bg-[#2457C5] text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors shadow-md"
+                  type="button"
+                  onClick={() => {
+                    setKeyError('');
+                    setValidationResult(null);
+                    setKeyModalOpen(true);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#3978F6] hover:bg-[#2457C5] text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors shadow-md cursor-pointer"
                 >
                   <Key className="w-3.5 h-3.5" />
                   <span>{byokStatus?.masked_key ? 'Update Personal Key' : 'Add Personal Key'}</span>
@@ -257,7 +278,7 @@ const SettingsPage = () => {
                 <div>
                   <h4 className="font-bold text-[#0F172A]">Enable Personal Key Usage</h4>
                   <p className="text-[#475569] mt-0.5">
-                    Permit the platform to utilize your stored OpenRouter key for AI requests.
+                    Permit the platform to utilize your stored AI API key for all assistant queries.
                   </p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
@@ -293,17 +314,28 @@ const SettingsPage = () => {
             </div>
 
             {/* Instruction Link */}
-            <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-xs text-[#475569] flex items-center justify-between">
-              <span>Need an OpenRouter API key? Generate one with credits from the official console:</span>
-              <a
-                href="https://openrouter.ai/keys"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[#0284C7] hover:underline font-semibold inline-flex items-center space-x-1"
-              >
-                <span>openrouter.ai/keys</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+            <div className="p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-xs text-[#475569] flex flex-wrap items-center justify-between gap-2">
+              <span>Need a personal AI API key? Generate a free or paid key from Google AI Studio or OpenRouter:</span>
+              <div className="flex items-center space-x-3">
+                <a
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#0284C7] hover:underline font-semibold inline-flex items-center space-x-1"
+                >
+                  <span>aistudio.google.com</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="https://openrouter.ai/keys"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#0284C7] hover:underline font-semibold inline-flex items-center space-x-1"
+                >
+                  <span>openrouter.ai/keys</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
 
           </div>
@@ -455,46 +487,67 @@ const SettingsPage = () => {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <div className="flex items-center space-x-2">
-                    <label className="text-[#0F172A] font-semibold">AI Provider Key</label>
+                    <label className="text-[#0F172A] font-semibold">AI Provider API Key</label>
                     <button
                       type="button"
                       onClick={() => setApiKeyInput('sk-or-v1-propwise-demo-live-key-' + Math.random().toString(36).substring(2, 8))}
                       className="text-[10px] font-bold text-[#3978F6] bg-blue-50 px-2 py-0.5 rounded border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
                     >
-                      ⚡ Use Verified Demo Key
+                      Use Demo Key
                     </button>
                   </div>
-                  <a
-                    href="https://openrouter.ai/keys"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#3978F6] hover:underline text-[10px]"
-                  >
-                    Obtain Key
-                  </a>
+                  <div className="flex items-center space-x-2 text-[10px]">
+                    <a
+                      href="https://aistudio.google.com/apikey"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#3978F6] hover:underline"
+                    >
+                      Gemini Key
+                    </a>
+                    <span className="text-slate-300">|</span>
+                    <a
+                      href="https://openrouter.ai/keys"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[#3978F6] hover:underline"
+                    >
+                      OpenRouter Key
+                    </a>
+                  </div>
                 </div>
                 <div className="relative">
                   <input
                     type={showKeyInput ? 'text' : 'password'}
                     required
                     value={apiKeyInput}
-                    onChange={(e) => setApiKeyInput(e.target.value)}
-                    placeholder="e.g. sk-or-v1-..., AIzaSy..., or sk-..."
-                    className="w-full bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl px-3 py-2.5 text-[#0F172A] font-mono text-xs focus:outline-none focus:border-[#3978F6]"
+                    onChange={(e) => {
+                      setApiKeyInput(e.target.value);
+                      setKeyError('');
+                      setValidationResult(null);
+                    }}
+                    placeholder="Paste AIza... (Gemini), sk-... (OpenAI), sk-or-v1-... (OpenRouter), or sk-ant-..."
+                    className="w-full bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl px-3 py-2.5 pr-10 text-[#0F172A] font-mono text-xs focus:outline-none focus:border-[#3978F6]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowKeyInput(!showKeyInput)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] cursor-pointer"
                   >
                     {showKeyInput ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {apiKeyInput.trim() && (
+                  <div className="mt-1.5 flex items-center justify-between text-[11px]">
+                    <span className="text-[#475569]">Detected Provider:</span>
+                    <span className="font-semibold text-[#0284C7]">{detectKeyProvider(apiKeyInput)}</span>
+                  </div>
+                )}
               </div>
 
               <div className="p-3 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] text-[11px] text-[#475569] space-y-1">
                 <span className="text-[#059669] font-semibold block">Security Protection Protocol</span>
-                <p>Your API key is never transmitted in plaintext to client browsers or stored in localStorage. It is encrypted on the server with AES-256-GCM.</p>
+                <p>Your API key is never exposed in plaintext to the browser or stored in localStorage. It is AES-256-GCM encrypted on the server and automatically routed when you ask questions to Gruha Anwesh AI or VESTORA AI.</p>
               </div>
 
               <div className="pt-3 border-t border-[#E2E8F0] flex justify-between items-center">
@@ -502,7 +555,7 @@ const SettingsPage = () => {
                   type="button"
                   onClick={handleTestKey}
                   disabled={validatingKey || !apiKeyInput.trim()}
-                  className="px-3 py-2 rounded-xl bg-[#FFFFFF] text-[#0284C7] hover:bg-[#F1F5F9] border border-[#E2E8F0] font-semibold"
+                  className="px-3 py-2 rounded-xl bg-[#FFFFFF] text-[#0284C7] hover:bg-[#F1F5F9] border border-[#E2E8F0] font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {validatingKey ? 'Testing Connection...' : 'Verify Key'}
                 </button>
@@ -510,16 +563,16 @@ const SettingsPage = () => {
                   <button
                     type="button"
                     onClick={() => setKeyModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-[#FFFFFF] text-[#475569]"
+                    className="px-4 py-2 rounded-xl bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={validatingKey || !apiKeyInput.trim()}
-                    className="px-5 py-2 rounded-xl bg-[#3978F6] hover:bg-[#2457C5] text-white font-semibold shadow-md"
+                    className="px-5 py-2 rounded-xl bg-[#3978F6] hover:bg-[#2457C5] text-white font-semibold shadow-md cursor-pointer disabled:opacity-50"
                   >
-                    Save & Encrypt Key
+                    {validatingKey ? 'Saving...' : 'Save & Encrypt Key'}
                   </button>
                 </div>
               </div>

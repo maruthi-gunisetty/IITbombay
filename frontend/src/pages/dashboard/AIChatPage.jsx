@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Bot, Send, Plus, RefreshCw, Key, ShieldCheck, Sparkles, MessageSquare
 } from 'lucide-react';
@@ -131,9 +132,18 @@ const AIChatPage = () => {
             Context-grounded FinTech assistant providing explainable financial and property valuation intelligence.
           </p>
         </div>
-        <div className="flex items-center space-x-2 text-xs">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#636B2F] animate-pulse"></span>
-          <span className="text-[#5A613A]">Active Gateway: <strong className="text-[#3D4127]">{byokStatus?.active_provider || 'Platform'}</strong></span>
+        <div className="flex items-center space-x-3 text-xs">
+          <div className="flex items-center space-x-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#636B2F] animate-pulse"></span>
+            <span className="text-[#5A613A]">Active Gateway: <strong className="text-[#3D4127]">{byokStatus?.active_provider || 'Platform'}</strong></span>
+          </div>
+          <Link
+            to="/dashboard/settings"
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAFBF7] border border-[#E2E6D5] text-[#3D4127] font-semibold flex items-center space-x-1.5 shadow-sm transition-colors"
+          >
+            <Key className="w-3.5 h-3.5 text-[#636B2F]" />
+            <span>{byokStatus?.masked_key ? 'Manage Personal Key' : 'Add Personal Key'}</span>
+          </Link>
         </div>
       </div>
 

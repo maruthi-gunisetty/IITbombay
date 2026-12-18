@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Sparkles,
   Send,
@@ -9,7 +10,8 @@ import {
   HelpCircle,
   FileText,
   AlertTriangle,
-  RotateCcw
+  RotateCcw,
+  Key
 } from 'lucide-react';
 import { transparencyAPI } from '../../services/api';
 
@@ -48,11 +50,13 @@ export default function AskVestoraAIModal({ isOpen, onClose, property, transpare
     try {
       const response = await transparencyAPI.askAI(property.id, q);
       const answer = response.data?.answer || 'No authoritative response received from VESTORA AI.';
+      const provider = response.data?.provider || 'VESTORA Intelligence Engine';
       setMessages((prev) => [
         ...prev,
         {
           sender: 'assistant',
-          text: answer
+          text: answer,
+          provider
         }
       ]);
     } catch (err) {
@@ -97,16 +101,25 @@ export default function AskVestoraAIModal({ isOpen, onClose, property, transpare
           </div>
 
           <div className="flex items-center gap-2">
+            <Link
+              to="/dashboard/settings"
+              onClick={onClose}
+              className="px-2.5 py-1.5 rounded-lg bg-[#19202c] hover:bg-[#222c3d] border border-[#2b3547] text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5 transition-all"
+              title="Configure Personal AI API Key"
+            >
+              <Key className="w-3.5 h-3.5" />
+              <span>Add / Manage AI Key</span>
+            </Link>
             <button
               onClick={handleReset}
               title="Reset Consultation"
-              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2633] transition-all"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2633] transition-all cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2633] transition-all"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2633] transition-all cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -147,6 +160,11 @@ export default function AskVestoraAIModal({ isOpen, onClose, property, transpare
                 }`}
               >
                 {m.text}
+                {m.provider && (
+                  <div className="mt-2 pt-1.5 border-t border-white/10 text-[10px] text-emerald-400/90 font-medium">
+                    Source: {m.provider}
+                  </div>
+                )}
               </div>
             </div>
           ))}
