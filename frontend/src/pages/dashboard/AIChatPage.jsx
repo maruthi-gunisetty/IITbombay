@@ -193,36 +193,36 @@ const AIChatPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold text-[#3D4127] tracking-tight">Gruha Anwesh House Intelligence AI</h2>
-          <p className="text-xs text-[#5A613A]">
+          <h2 className="text-xl font-semibold text-[#111111] tracking-tight">Gruha Anwesh House Intelligence AI</h2>
+          <p className="text-xs text-[#737373]">
             Dedicated real estate assistant for buying, selling, house mortgages, current land cost &amp; 10-year projections.
           </p>
         </div>
         <div className="flex items-center space-x-3 text-xs">
           <div className="flex items-center space-x-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#636B2F] animate-pulse"></span>
-            <span className="text-[#5A613A]">Active Gateway: <strong className="text-[#3D4127]">{byokStatus?.active_provider || 'Platform'}</strong></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
+            <span className="text-[#737373]">Active Gateway: <strong className="text-[#111111]">{byokStatus?.active_provider || 'Platform'}</strong></span>
           </div>
           <Link
             to="/dashboard/settings"
-            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAFBF7] border border-[#E2E6D5] text-[#3D4127] font-semibold flex items-center space-x-1.5 shadow-sm transition-colors"
+            className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#F7F7F7] border border-[#E5E5E5] text-[#111111] font-medium flex items-center space-x-1.5 transition-colors"
           >
-            <Key className="w-3.5 h-3.5 text-[#636B2F]" />
+            <Key className="w-3.5 h-3.5 text-[#111111]" />
             <span>{byokStatus?.masked_key ? 'Manage Personal Key' : 'Add Personal Key'}</span>
           </Link>
         </div>
       </div>
 
       {/* House Selector & Instant Land Cost / 10-Year Projection Card */}
-      <div className="bg-[#FFFFFF] border border-[#E2E6D5] rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="bg-white border border-[#EAEAEA] rounded-2xl p-4 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#D4DE95]/40 border border-[#BAC095] flex items-center justify-center">
-              <Building2 className="w-4 h-4 text-[#3D4127]" />
+            <div className="w-8 h-8 rounded-xl bg-[#111111] flex items-center justify-center">
+              <Building2 className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-[#3D4127]">Select Any House for Land Cost Now &amp; 10-Year Projection</h3>
-              <p className="text-[11px] text-[#5A613A]">Pick a property below and the AI will focus specifically on that house.</p>
+              <h3 className="text-xs font-semibold text-[#111111]">Select Any House for Land Cost Now &amp; 10-Year Projection</h3>
+              <p className="text-[11px] text-[#737373]">Pick a property below and the AI will focus specifically on that house.</p>
             </div>
           </div>
 
@@ -230,7 +230,7 @@ const AIChatPage = () => {
             <select
               value={selectedHouseId}
               onChange={(e) => handleSelectHouse(e.target.value)}
-              className="w-full bg-[#FAFBF7] border border-[#E2E6D5] rounded-xl px-3 py-2 text-xs font-semibold text-[#3D4127] focus:outline-none focus:border-[#636B2F] cursor-pointer"
+              className="w-full bg-[#F7F7F7] border border-[#E5E5E5] rounded-full px-4 py-2 text-xs font-medium text-[#111111] focus:outline-none focus:border-[#111111] cursor-pointer"
             >
               <option value="">-- Select a House on Website (All Properties) --</option>
               {houses.map(h => (
@@ -243,55 +243,55 @@ const AIChatPage = () => {
         </div>
 
         {loadingForecast && (
-          <div className="text-xs text-[#636B2F] flex items-center space-x-2 pt-1">
+          <div className="text-xs text-[#525252] flex items-center space-x-2 pt-1">
             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
             <span>Calculating current land value and 10-year appreciation forecast...</span>
           </div>
         )}
 
         {houseForecast && !loadingForecast && (
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-[#E2E6D5]">
-            <div className="p-3 rounded-xl bg-[#FAFBF7] border border-[#E2E6D5]">
-              <span className="text-[10px] font-semibold text-[#5A613A] uppercase block">Total Price Now</span>
-              <span className="text-sm font-extrabold text-[#3D4127]">{houseForecast.current_total_formatted}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-[#EAEAEA]">
+            <div className="p-3 rounded-xl bg-[#F7F7F7] border border-[#EAEAEA]">
+              <span className="text-[10px] font-medium text-[#737373] uppercase block">Total Price Now</span>
+              <span className="text-sm font-semibold text-[#111111]">{houseForecast.current_total_formatted}</span>
             </div>
-            <div className="p-3 rounded-xl bg-[#FAFBF7] border border-[#E2E6D5]">
-              <span className="text-[10px] font-semibold text-[#5A613A] uppercase block">Current Land Cost Now</span>
-              <span className="text-sm font-extrabold text-[#0284C7]">{houseForecast.current_land_formatted}</span>
-              <span className="text-[10px] text-[#5A613A] block">INR {Number(houseForecast.land_rate_sqft || 0).toLocaleString()}/sq.ft</span>
+            <div className="p-3 rounded-xl bg-[#F7F7F7] border border-[#EAEAEA]">
+              <span className="text-[10px] font-medium text-[#737373] uppercase block">Current Land Cost Now</span>
+              <span className="text-sm font-semibold text-[#111111]">{houseForecast.current_land_formatted}</span>
+              <span className="text-[10px] text-[#737373] block">INR {Number(houseForecast.land_rate_sqft || 0).toLocaleString()}/sq.ft</span>
             </div>
-            <div className="p-3 rounded-xl bg-[#D4DE95]/25 border border-[#BAC095]">
-              <span className="text-[10px] font-semibold text-[#3D4127] uppercase flex items-center space-x-1">
-                <TrendingUp className="w-3 h-3 text-[#636B2F]" />
+            <div className="p-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0]">
+              <span className="text-[10px] font-semibold text-[#059669] uppercase flex items-center space-x-1">
+                <TrendingUp className="w-3 h-3 text-[#059669]" />
                 <span>Approx. 10-Year Value</span>
               </span>
-              <span className="text-sm font-extrabold text-[#3D4127]">{houseForecast.projected_10yr_total_formatted}</span>
-              <span className="text-[10px] text-[#636B2F] font-semibold block">Est. +{houseForecast.projected_10yr_gain_pct}% (~{houseForecast.blended_cagr_pct}% p.a.)</span>
+              <span className="text-sm font-semibold text-[#111111]">{houseForecast.projected_10yr_total_formatted}</span>
+              <span className="text-[10px] text-[#059669] font-medium block">Est. +{houseForecast.projected_10yr_gain_pct}% (~{houseForecast.blended_cagr_pct}% p.a.)</span>
             </div>
-            <div className="p-3 rounded-xl bg-[#FAFBF7] border border-[#E2E6D5]">
-              <span className="text-[10px] font-semibold text-[#5A613A] uppercase block">Mortgage &amp; RERA</span>
-              <span className="text-xs font-bold text-[#3D4127] block truncate">{houseForecast.mortgage_status || 'Check Mortgage'}</span>
-              <span className="text-[10px] text-[#636B2F] block truncate">{houseForecast.rera_status || 'Check RERA'}</span>
+            <div className="p-3 rounded-xl bg-[#F7F7F7] border border-[#EAEAEA]">
+              <span className="text-[10px] font-medium text-[#737373] uppercase block">Mortgage &amp; RERA</span>
+              <span className="text-xs font-semibold text-[#111111] block truncate">{houseForecast.mortgage_status || 'Check Mortgage'}</span>
+              <span className="text-[10px] text-[#737373] block truncate">{houseForecast.rera_status || 'Check RERA'}</span>
             </div>
           </div>
         )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[580px]">
-        
+
         {/* Sessions Sidebar (3 cols) */}
-        <div className="lg:col-span-3 bg-[#FFFFFF] border border-[#E2E6D5] rounded-2xl p-4 shadow-xl flex flex-col justify-between">
+        <div className="lg:col-span-3 bg-white border border-[#EAEAEA] rounded-2xl p-4 flex flex-col justify-between">
           <div className="space-y-3">
             <button
               onClick={startNewConversation}
-              className="w-full py-2.5 rounded-xl bg-[#636B2F] hover:bg-[#3D4127] text-white text-xs font-semibold flex items-center justify-center space-x-1.5 shadow-md transition-colors cursor-pointer"
+              className="w-full py-2.5 rounded-full bg-[#111111] hover:bg-[#262626] text-white text-xs font-medium flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New House Chat</span>
             </button>
 
             <div className="pt-2">
-              <span className="text-[10px] text-[#5A613A] uppercase tracking-wider font-semibold block px-1 mb-2">
+              <span className="text-[10px] text-[#737373] uppercase tracking-wider font-semibold block px-1 mb-2">
                 Previous Sessions
               </span>
               <div className="space-y-1 max-h-[400px] overflow-y-auto">
@@ -301,11 +301,11 @@ const AIChatPage = () => {
                     onClick={() => setActiveConvId(c.id)}
                     className={`w-full text-left p-2.5 rounded-xl text-xs transition-colors flex items-center space-x-2 cursor-pointer ${
                       activeConvId === c.id
-                        ? 'bg-[#D4DE95]/30 text-[#3D4127] border border-[#BAC095]/60 font-semibold'
-                        : 'text-[#5A613A] hover:text-[#3D4127] hover:bg-[#FAFBF7]'
+                        ? 'bg-[#111111] text-white font-medium'
+                        : 'text-[#525252] hover:text-[#111111] hover:bg-[#F7F7F7]'
                     }`}
                   >
-                    <MessageSquare className="w-3.5 h-3.5 flex-shrink-0 text-[#636B2F]" />
+                    <MessageSquare className="w-3.5 h-3.5 flex-shrink-0" />
                     <span className="truncate">{c.title}</span>
                   </button>
                 ))}
@@ -313,14 +313,14 @@ const AIChatPage = () => {
             </div>
           </div>
 
-          <div className="p-3 bg-[#FAFBF7] rounded-xl border border-[#E2E6D5] text-[10px] text-[#5A613A]">
+          <div className="p-3 bg-[#F7F7F7] rounded-xl border border-[#EAEAEA] text-[10px] text-[#737373]">
             Houses, Buying, Selling &amp; Mortgage Domain Only
           </div>
         </div>
 
         {/* Chat Conversation Canvas (9 cols) */}
-        <div className="lg:col-span-9 bg-[#FFFFFF] border border-[#E2E6D5] rounded-2xl shadow-xl flex flex-col overflow-hidden">
-          
+        <div className="lg:col-span-9 bg-white border border-[#EAEAEA] rounded-2xl flex flex-col overflow-hidden">
+
           {/* Messages Container */}
           <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
             {messages.map((m, i) => (
@@ -331,13 +331,13 @@ const AIChatPage = () => {
                 <div
                   className={`max-w-[80%] rounded-2xl px-4 py-3 leading-relaxed whitespace-pre-wrap ${
                     m.sender === 'user'
-                      ? 'bg-[#636B2F] text-white rounded-br-none shadow-md'
-                      : 'bg-[#FAFBF7] text-[#3D4127] border border-[#E2E6D5] rounded-bl-none shadow-sm'
+                      ? 'bg-[#111111] text-white rounded-br-sm'
+                      : 'bg-[#F7F7F7] text-[#111111] border border-[#EAEAEA] rounded-bl-sm'
                   }`}
                 >
                   <p>{m.content}</p>
                   {m.provider_used && (
-                    <div className="mt-2 pt-1 border-t border-[#BAC095]/40 text-[9px] text-[#5A613A]">
+                    <div className="mt-2 pt-1 border-t border-[#E5E5E5] text-[9px] text-[#737373]">
                       Source Engine: {m.provider_used}
                     </div>
                   )}
@@ -346,8 +346,8 @@ const AIChatPage = () => {
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="bg-[#FAFBF7] border border-[#E2E6D5] rounded-xl px-4 py-2.5 text-xs text-[#5A613A] flex items-center space-x-2">
-                  <RefreshCw className="w-4 h-4 text-[#636B2F] animate-spin" />
+                <div className="bg-[#F7F7F7] border border-[#EAEAEA] rounded-2xl px-4 py-2.5 text-xs text-[#525252] flex items-center space-x-2">
+                  <RefreshCw className="w-4 h-4 text-[#111111] animate-spin" />
                   <span>Analyzing house prices, land cost, and 10-year projections...</span>
                 </div>
               </div>
@@ -356,12 +356,12 @@ const AIChatPage = () => {
           </div>
 
           {/* Quick Prompts Row */}
-          <div className="px-5 py-2.5 bg-[#FAFBF7] border-t border-[#E2E6D5] flex items-center space-x-2 overflow-x-auto no-scrollbar">
+          <div className="px-5 py-2.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex items-center space-x-2 overflow-x-auto no-scrollbar">
             {samplePrompts.map((p, i) => (
               <button
                 key={i}
                 onClick={() => handleSend(p)}
-                className="whitespace-nowrap px-3 py-1.5 rounded-lg bg-[#FFFFFF] hover:bg-[#D4DE95]/30 border border-[#E2E6D5] text-[11px] text-[#5A613A] hover:text-[#3D4127] transition-colors cursor-pointer"
+                className="whitespace-nowrap px-3 py-1.5 rounded-full bg-white hover:bg-[#111111] border border-[#E5E5E5] text-[11px] text-[#525252] hover:text-white transition-colors cursor-pointer"
               >
                 {p}
               </button>
@@ -369,7 +369,7 @@ const AIChatPage = () => {
           </div>
 
           {/* Input Footer */}
-          <div className="p-4 bg-[#FFFFFF] border-t border-[#E2E6D5]">
+          <div className="p-4 bg-white border-t border-[#EAEAEA]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -383,12 +383,12 @@ const AIChatPage = () => {
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 disabled={loading}
-                className="flex-1 bg-[#FAFBF7] border border-[#E2E6D5] rounded-xl px-4 py-2.5 text-xs text-[#3D4127] placeholder-[#5A613A]/70 focus:outline-none focus:border-[#636B2F] transition-colors disabled:opacity-50"
+                className="flex-1 bg-[#F7F7F7] border border-[#E5E5E5] rounded-full px-4 py-2.5 text-xs text-[#111111] placeholder-[#737373] focus:outline-none focus:border-[#111111] transition-colors disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={loading || !inputMessage.trim()}
-                className="p-2.5 rounded-xl bg-[#636B2F] hover:bg-[#3D4127] text-white disabled:opacity-40 transition-colors shadow-md cursor-pointer"
+                className="p-2.5 rounded-full bg-[#111111] hover:bg-[#262626] text-white disabled:opacity-40 transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>

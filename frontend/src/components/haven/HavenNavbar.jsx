@@ -28,22 +28,20 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-xl shadow-xl border-b border-[#E2E8F0] text-[#0F172A]">
-        <div className="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 flex items-center justify-between gap-4">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#EAEAEA] text-[#111111]">
+        <div className="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Logo & Main Nav */}
           <div className="flex items-center gap-6 lg:gap-8">
             <Link to="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#636B2F] to-[#3D4127] flex items-center justify-center p-0.5 shadow-lg shadow-[#636B2F]/20">
-                <div className="w-full h-full bg-[#FFFFFF] rounded-[10px] flex items-center justify-center">
-                  <Home className="w-5 h-5 text-[#636B2F]" />
-                </div>
+              <div className="w-9 h-9 rounded-lg bg-[#111111] flex items-center justify-center shadow-sm group-hover:bg-[#262626] transition-colors">
+                <Home className="w-4 h-4 text-white" />
               </div>
               <div className="flex flex-col">
-                <span className="font-headline-sm text-[20px] tracking-tight text-[#3D4127] font-bold leading-none">
-                  Gruha <span className="text-[#636B2F]">Anwesh</span>
+                <span className="text-[16px] tracking-tight text-[#111111] font-bold uppercase leading-none">
+                  GRUHA ANWESH
                 </span>
-                <span className="text-[10px] uppercase tracking-widest text-[#636B2F] font-semibold mt-0.5">
-                  Property &amp; Valuation
+                <span className="text-[9px] uppercase tracking-[0.16em] text-[#737373] font-medium mt-1">
+                  VESTORA REAL ESTATE
                 </span>
               </div>
             </Link>
@@ -53,10 +51,10 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
                 <Link
                   key={link.label}
                   to={link.path}
-                  className={`text-[14px] font-medium transition-colors py-1 ${
+                  className={`text-[13px] font-medium transition-colors py-1 ${
                     isActive(link.path)
-                      ? 'text-[#0284C7] font-semibold border-b-2 border-[#3978F6]'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'text-[#111111] font-semibold border-b-2 border-[#111111]'
+                      : 'text-[#525252] hover:text-[#111111]'
                   }`}
                 >
                   {link.label}
@@ -69,36 +67,27 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
           <div className="flex items-center gap-3 md:gap-4">
             <button
               onClick={onOpenSearch || (() => { window.location.href = '/catalog'; })}
-              className="flex items-center gap-1.5 text-[#475569] hover:text-[#0F172A] py-1 px-2 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-[#525252] hover:text-[#111111] py-1 px-2 transition-colors cursor-pointer"
               type="button"
             >
-              <span className="material-symbols-outlined text-[20px] text-[#0284C7]">search</span>
-              <span className="hidden 2xl:inline text-[12px] uppercase font-semibold tracking-wider">Search</span>
+              <span className="material-symbols-outlined text-[19px] text-[#111111]">search</span>
+              <span className="hidden 2xl:inline text-[12px] font-medium">Find a property</span>
             </button>
-
-            <Link
-              to="/catalog"
-              className="hidden lg:flex items-center gap-1 text-[#475569] hover:text-[#0F172A] py-1 px-2 transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px] text-[#3978F6]">location_on</span>
-              <span className="text-[12px] font-semibold">SF / Bay Area</span>
-              <span className="material-symbols-outlined text-[16px]">expand_more</span>
-            </Link>
 
             <Link
               to="/catalog?filter=saved"
               onClick={onOpenSaved}
-              className="flex items-center gap-1.5 py-1 px-2 text-[#475569] hover:text-[#0F172A] transition-colors"
+              className="flex items-center gap-1.5 py-1 px-2 text-[#525252] hover:text-[#111111] transition-colors"
             >
-              <span className="material-symbols-outlined text-[20px] text-[#DC2626]">favorite</span>
-              <span className="text-[12px] font-semibold text-[#0F172A]">Saved ({savedCount})</span>
+              <span className="material-symbols-outlined text-[18px] text-[#111111]">favorite</span>
+              <span className="text-[12px] font-medium text-[#111111]">Saved ({savedCount})</span>
             </Link>
 
             <Link
               to={user ? "/dashboard/properties" : "/login"}
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#3978F6] text-white text-[12px] font-semibold hover:bg-[#2457C5] transition-all shadow-md shadow-[#3978F6]/20"
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#111111] text-white text-[12px] font-medium hover:bg-[#262626] transition-all"
             >
-              List Your Property
+              List Property
             </Link>
 
             {/* User Profile or Client Portal Sign In */}
@@ -108,64 +97,64 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                   className="flex items-center gap-2 pl-1 cursor-pointer focus:outline-none"
                 >
-                  <div className="w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#3978F6]/50 flex items-center justify-center text-xs font-bold text-[#0284C7]">
+                  <div className="w-8 h-8 rounded-full bg-[#111111] flex items-center justify-center text-xs font-bold text-white">
                     {user.full_name?.charAt(0) || 'U'}
                   </div>
-                  <span className="hidden md:inline text-xs font-semibold text-[#0F172A] max-w-[100px] truncate">
+                  <span className="hidden md:inline text-xs font-semibold text-[#111111] max-w-[100px] truncate">
                     {user.full_name?.split(' ')[0]}
                   </span>
                 </button>
 
                 {profileDropdownOpen && (
-                  <div className="absolute right-0 mt-3 w-56 bg-[#F1F5F9] rounded-xl shadow-2xl border border-[#E2E8F0] py-2 z-50 animate-in fade-in zoom-in-95">
-                    <div className="px-4 py-2 border-b border-[#E2E8F0]">
-                      <p className="text-xs text-[#475569]">Signed in as</p>
-                      <p className="text-sm font-semibold text-[#0F172A] truncate">{user.email}</p>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FFFFFF] text-[#0284C7] border border-[#E2E8F0]">
-                        {user.role}
+                  <div className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-[#EAEAEA] py-2 z-50">
+                    <div className="px-4 py-2 border-b border-[#EAEAEA]">
+                      <p className="text-xs text-[#737373]">Signed in as</p>
+                      <p className="text-sm font-semibold text-[#111111] truncate">{user.email}</p>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#F4F4F5] text-[#111111] border border-[#E5E5E5]">
+                        {user.role || user.account_type}
                       </span>
                     </div>
 
                     <Link
                       to="/dashboard"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#0F172A] hover:bg-[#FFFFFF] font-medium"
+                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#111111] hover:bg-[#F7F7F7] font-medium"
                     >
-                      <span className="material-symbols-outlined text-[18px] text-[#3978F6]">dashboard</span>
+                      <span className="material-symbols-outlined text-[18px] text-[#525252]">dashboard</span>
                       Client Dashboard
                     </Link>
                     <Link
                       to="/dashboard/valuation"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#0F172A] hover:bg-[#FFFFFF] font-medium"
+                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#111111] hover:bg-[#F7F7F7] font-medium"
                     >
-                      <span className="material-symbols-outlined text-[18px] text-[#0284C7]">calculate</span>
+                      <span className="material-symbols-outlined text-[18px] text-[#525252]">calculate</span>
                       AI Valuation Studio
                     </Link>
                     <Link
                       to="/dashboard/mortgage"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#0F172A] hover:bg-[#FFFFFF] font-medium"
+                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#111111] hover:bg-[#F7F7F7] font-medium"
                     >
-                      <span className="material-symbols-outlined text-[18px] text-[#059669]">account_balance</span>
+                      <span className="material-symbols-outlined text-[18px] text-[#525252]">account_balance</span>
                       Mortgage Desk
                     </Link>
                     <Link
                       to="/dashboard/settings"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#0F172A] hover:bg-[#FFFFFF] font-medium"
+                      className="flex items-center gap-2 px-4 py-2 text-xs text-[#111111] hover:bg-[#F7F7F7] font-medium"
                     >
-                      <span className="material-symbols-outlined text-[18px] text-[#475569]">settings</span>
+                      <span className="material-symbols-outlined text-[18px] text-[#525252]">settings</span>
                       Account Settings
                     </Link>
 
-                    <div className="border-t border-[#E2E8F0] mt-1 pt-1">
+                    <div className="border-t border-[#EAEAEA] mt-1 pt-1">
                       <button
                         onClick={() => {
                           setProfileDropdownOpen(false);
                           logout();
                         }}
-                        className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs text-[#DC2626] hover:bg-[#DC2626]/10 font-medium cursor-pointer"
+                        className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs text-[#DC2626] hover:bg-rose-50 font-medium cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-[18px]">logout</span>
                         Sign Out
@@ -177,7 +166,7 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-[#E2E8F0] hover:border-[#3978F6] text-[#0F172A] text-[12px] font-semibold transition-all hover:bg-[#FFFFFF]"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-full border border-[#E5E5E5] hover:border-[#111111] text-[#111111] text-[12px] font-medium transition-all hover:bg-[#F7F7F7]"
               >
                 Sign In
               </Link>
@@ -186,7 +175,7 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
             {/* Mobile Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 text-[#0F172A] hover:bg-[#FFFFFF] rounded-lg transition-colors"
+              className="xl:hidden p-2 text-[#111111] hover:bg-[#F7F7F7] rounded-lg transition-colors cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               <span className="material-symbols-outlined text-[24px]">
@@ -198,7 +187,7 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-[#FFFFFF] border-t border-[#E2E8F0] px-6 py-6 flex flex-col gap-4 shadow-2xl">
+          <div className="xl:hidden bg-white border-t border-[#EAEAEA] px-6 py-6 flex flex-col gap-4 shadow-xl">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
@@ -206,27 +195,27 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
                 onClick={() => setMobileMenuOpen(false)}
                 className={`text-[15px] font-medium py-1.5 transition-colors ${
                   isActive(link.path)
-                    ? 'text-[#0284C7] font-bold'
-                    : 'text-[#475569] hover:text-[#0F172A]'
+                    ? 'text-[#111111] font-bold'
+                    : 'text-[#525252] hover:text-[#111111]'
                 }`}
               >
                 {link.label}
               </Link>
             ))}
-            <div className="border-t border-[#E2E8F0] pt-4 flex flex-col gap-3">
+            <div className="border-t border-[#EAEAEA] pt-4 flex flex-col gap-3">
               <Link
                 to="/catalog?filter=saved"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 text-sm text-[#0F172A] font-semibold"
+                className="flex items-center gap-2 text-sm text-[#111111] font-semibold"
               >
-                <span className="material-symbols-outlined text-[20px] text-[#DC2626]">favorite</span>
+                <span className="material-symbols-outlined text-[20px] text-[#111111]">favorite</span>
                 Saved Estates ({savedCount})
               </Link>
               {user ? (
                 <Link
                   to="/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 rounded-lg bg-[#3978F6] text-white text-sm font-semibold"
+                  className="w-full text-center py-2.5 rounded-full bg-[#111111] text-white text-sm font-medium"
                 >
                   Enter Client Dashboard
                 </Link>
@@ -235,14 +224,14 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
                   <Link
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 text-center py-2 rounded-lg border border-[#E2E8F0] text-sm font-semibold text-[#0F172A]"
+                    className="flex-1 text-center py-2.5 rounded-full border border-[#E5E5E5] text-sm font-medium text-[#111111]"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 text-center py-2 rounded-lg bg-[#3978F6] text-white text-sm font-semibold"
+                    className="flex-1 text-center py-2.5 rounded-full bg-[#111111] text-white text-sm font-medium"
                   >
                     Register
                   </Link>

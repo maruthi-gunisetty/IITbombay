@@ -80,46 +80,41 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative selection:bg-[#3978F6] selection:text-white">
-      {/* Background Radial Glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#3978F6]/10 blur-[120px] rounded-full pointer-events-none" />
-
+    <div className="min-h-screen bg-[#F7F7F7] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative selection:bg-[#111111] selection:text-white">
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 text-center">
         <Link to="/" className="inline-flex items-center justify-center space-x-3 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#636B2F] to-[#3D4127] flex items-center justify-center p-0.5 shadow-md">
-            <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
-              <Home className="w-5 h-5 text-[#636B2F]" />
-            </div>
+          <div className="w-10 h-10 rounded-xl bg-[#111111] flex items-center justify-center shadow-sm">
+            <Home className="w-5 h-5 text-white" />
           </div>
-          <span className="text-2xl font-bold tracking-tight text-[#3D4127]">
-            Gruha <span className="text-[#636B2F]">Anwesh</span>
+          <span className="text-xl font-bold tracking-tight text-[#111111] uppercase">
+            GRUHA ANWESH
           </span>
         </Link>
-        <h2 className="text-xl font-bold text-[#0F172A] tracking-tight">
-          Client &amp; Advisory Portal Authentication
+        <h2 className="text-xl font-semibold text-[#111111] tracking-tight">
+          Client &amp; Advisory Portal
         </h2>
-        <p className="mt-1 text-xs text-[#475569] max-w-sm mx-auto leading-relaxed">
-          Secure institutional gateway for AI property valuation, risk assessment, and mortgage underwriting.
+        <p className="mt-1 text-xs text-[#737373] max-w-sm mx-auto leading-relaxed">
+          Every Dream Deserves an Address. Sign in to access property transparency, 3D views, and AI intelligence.
         </p>
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4 sm:px-0">
-        <div className="bg-white border border-[#E2E8F0] py-8 px-6 shadow-xl rounded-2xl sm:px-10">
-          
+        <div className="bg-white border border-[#EAEAEA] py-8 px-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] rounded-2xl sm:px-10">
+
           {/* Demo Mode Notification Banner */}
-          <div className="mb-6 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80 flex items-start space-x-3 text-xs text-blue-900">
-            <Zap className="w-4 h-4 text-[#3978F6] flex-shrink-0 mt-0.5" />
+          <div className="mb-6 p-3.5 rounded-xl bg-[#F7F7F7] border border-[#E5E5E5] flex items-start space-x-3 text-xs text-[#111111]">
+            <Zap className="w-4 h-4 text-[#111111] flex-shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold block">Testing &amp; Demo Credentials Enabled</span>
-              <span className="text-[11px] text-blue-800 leading-relaxed block mt-0.5">
-                You can enter <b>ANY custom or fake credentials</b> (e.g. test@demo.com / 123456) or click any 1-click role profile below.
+              <span className="font-semibold block">Testing &amp; Demo Credentials Enabled</span>
+              <span className="text-[11px] text-[#525252] leading-relaxed block mt-0.5">
+                You can enter <b>any custom or fake credentials</b> (e.g. test@demo.com / 123456) or click any 1-click profile below.
               </span>
             </div>
           </div>
 
           {/* 1-Click Instant Demo Login Buttons */}
           <div className="mb-6">
-            <span className="text-[10px] font-bold text-[#475569] uppercase block tracking-wider mb-2">
+            <span className="text-[10px] font-semibold text-[#737373] uppercase block tracking-wider mb-2">
               1-Click Instant Demo Access
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -129,16 +124,16 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => handleInstantLogin(p.email, p.pass)}
                   disabled={loading}
-                  className="p-2.5 rounded-xl border border-[#E2E8F0] hover:border-[#3978F6] bg-slate-50 hover:bg-white text-left transition-all duration-150 shadow-sm cursor-pointer group"
+                  className="p-2.5 rounded-xl border border-[#EAEAEA] hover:border-[#111111] bg-[#FAFAFA] hover:bg-white text-left transition-all duration-150 cursor-pointer group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#0F172A] group-hover:text-[#3978F6] transition-colors">
+                    <span className="text-xs font-semibold text-[#111111] transition-colors">
                       {p.role}
                     </span>
-                    <ArrowRight className="w-3 h-3 text-[#475569] group-hover:text-[#3978F6] group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRight className="w-3 h-3 text-[#737373] group-hover:text-[#111111] group-hover:translate-x-0.5 transition-all" />
                   </div>
-                  <span className="text-[10px] text-[#475569] block mt-0.5 truncate">{p.email}</span>
-                  <span className={`inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded mt-1.5 border ${p.bg}`}>
+                  <span className="text-[10px] text-[#737373] block mt-0.5 truncate">{p.email}</span>
+                  <span className="inline-block text-[9px] font-medium px-2 py-0.5 rounded-full mt-1.5 border border-[#E5E5E5] bg-white text-[#525252]">
                     {p.badge}
                   </span>
                 </button>
@@ -148,17 +143,17 @@ export default function LoginPage() {
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#E2E8F0]" />
+              <div className="w-full border-t border-[#EAEAEA]" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-3 text-[10px] font-semibold text-[#475569]">
-                Or Sign In With Custom / Fake Credentials
+              <span className="bg-white px-3 text-[10px] font-medium text-[#737373]">
+                Or Sign In With Custom Credentials
               </span>
             </div>
           </div>
 
           {error && (
-            <div className="mb-5 p-3.5 rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/30 flex items-start space-x-2.5 text-xs text-[#DC2626]">
+            <div className="mb-5 p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-start space-x-2.5 text-xs text-[#DC2626]">
               <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -166,48 +161,48 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+              <label className="block text-xs font-semibold text-[#111111] mb-1.5">
                 Email Address (Any email accepted)
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. officer@propwise.ai or test@demo.com"
-                  className="w-full bg-white border border-[#E2E8F0] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#0F172A] placeholder-[#475569]/60 focus:outline-none focus:border-[#3978F6] transition-colors"
+                  className="w-full bg-[#F7F7F7] border border-[#E5E5E5] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#111111] placeholder-[#737373]/70 focus:outline-none focus:border-[#111111] focus:bg-white transition-colors"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold text-[#0F172A]">
+                <label className="block text-xs font-semibold text-[#111111]">
                   Password (Any password accepted)
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-[11px] text-[#3978F6] hover:text-[#0284C7] transition-colors"
+                  className="text-[11px] text-[#525252] hover:text-[#111111] underline transition-colors"
                 >
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-[#475569] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter any password"
-                  className="w-full bg-white border border-[#E2E8F0] rounded-xl pl-10 pr-10 py-2.5 text-xs text-[#0F172A] placeholder-[#475569]/60 focus:outline-none focus:border-[#3978F6] transition-colors"
+                  className="w-full bg-[#F7F7F7] border border-[#E5E5E5] rounded-xl pl-10 pr-10 py-2.5 text-xs text-[#111111] placeholder-[#737373]/70 focus:outline-none focus:border-[#111111] focus:bg-white transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A] cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#111111] cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -220,25 +215,25 @@ export default function LoginPage() {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded bg-white border-[#E2E8F0] text-[#3978F6] focus:ring-0 cursor-pointer"
+                  className="w-4 h-4 rounded bg-white border-[#D4D4D8] text-[#111111] accent-[#111111] focus:ring-0 cursor-pointer"
                 />
-                <span className="text-xs text-[#475569]">Remember session on this device</span>
+                <span className="text-xs text-[#525252]">Remember session on this device</span>
               </label>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-[#3978F6] hover:bg-[#2457C5] text-white font-semibold text-xs tracking-wide transition-all duration-200 shadow-md shadow-[#3978F6]/25 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer"
+              className="w-full py-3 rounded-full bg-[#111111] hover:bg-[#262626] text-white font-medium text-xs tracking-wide transition-all duration-200 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer"
             >
               <span>{loading ? 'Authenticating Session...' : 'Sign In to Workspace'}</span>
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
 
-          <div className="mt-6 text-center text-xs text-[#475569]">
+          <div className="mt-6 text-center text-xs text-[#737373]">
             Want to register a brand new account?{' '}
-            <Link to="/register" className="text-[#3978F6] hover:text-[#0284C7] font-semibold">
+            <Link to="/register" className="text-[#111111] hover:underline font-semibold">
               Create an account
             </Link>
           </div>

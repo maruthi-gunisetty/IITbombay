@@ -128,50 +128,50 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
       {/* Floating Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-50 p-3.5 rounded-full bg-gradient-to-tr from-[#636B2F] to-[#3D4127] text-white shadow-2xl hover:shadow-[#636B2F]/40 transition-all duration-300 hover:scale-105 flex items-center space-x-2 border border-[#D4DE95]/40"
+        className="fixed bottom-6 right-6 z-50 px-4 py-3.5 rounded-full bg-[#111111] hover:bg-[#262626] text-white shadow-2xl transition-all duration-300 hover:scale-105 flex items-center space-x-2 border border-white/15 cursor-pointer"
         title="Open Gruha Anwesh Intelligence Assistant"
       >
         <Bot className="w-5 h-5 text-white" />
-        <span className="text-xs font-bold tracking-wide pr-1 hidden sm:inline">Gruha Anwesh Intelligence</span>
+        <span className="text-xs font-medium tracking-wide pr-1 hidden sm:inline">Gruha Anwesh AI</span>
       </button>
 
       {/* Slide-out Chat Panel */}
       {isOpen && (
-        <div className="fixed bottom-20 right-6 z-50 w-[420px] max-w-[calc(100vw-2rem)] h-[600px] bg-[#FAFBF7] border border-[#E2E6D5] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-          
+        <div className="fixed bottom-20 right-6 z-50 w-[420px] max-w-[calc(100vw-2rem)] h-[600px] bg-[#F7F7F7] border border-[#EAEAEA] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+
           {/* Header */}
-          <div className="p-4 bg-[#FFFFFF] border-b border-[#E2E6D5] flex items-center justify-between">
+          <div className="p-4 bg-white border-b border-[#EAEAEA] flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-xl bg-[#D4DE95]/40 border border-[#BAC095] flex items-center justify-center">
-                <Bot className="w-5 h-5 text-[#3D4127]" />
+              <div className="w-9 h-9 rounded-xl bg-[#111111] flex items-center justify-center">
+                <Bot className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#3D4127] leading-none">Gruha Anwesh Intelligence</h3>
+                <h3 className="text-sm font-semibold text-[#111111] leading-none">Gruha Anwesh Intelligence</h3>
                 <div className="flex items-center space-x-2 mt-1">
-                  <span className="w-2 h-2 rounded-full bg-[#636B2F] animate-pulse"></span>
-                  <span className="text-[10px] text-[#636B2F]">
-                    Active Provider: <strong className="text-[#3D4127]">{byokStatus?.active_provider || 'Platform'}</strong>
+                  <span className="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                  <span className="text-[10px] text-[#737373]">
+                    Active Provider: <strong className="text-[#111111]">{byokStatus?.active_provider || 'Platform'}</strong>
                   </span>
                 </div>
               </div>
             </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-lg text-[#636B2F] hover:text-[#3D4127] hover:bg-[#FAFBF7] transition-colors"
+              className="p-1.5 rounded-full text-[#737373] hover:text-[#111111] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* BYOK Status Banner */}
-          <div className="px-4 py-2 bg-[#FAFBF7] border-b border-[#E2E6D5] space-y-2 text-[11px] text-[#636B2F]">
+          <div className="px-4 py-2.5 bg-[#FAFAFA] border-b border-[#EAEAEA] space-y-2 text-[11px] text-[#525252]">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#636B2F]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>House &amp; Mortgage Domain AI</span>
               </div>
               {byokStatus?.masked_key && (
-                <span className="text-[10px] text-[#3D4127] font-mono font-semibold">
+                <span className="text-[10px] text-[#111111] font-mono font-semibold">
                   BYOK: {byokStatus.masked_key}
                 </span>
               )}
@@ -182,7 +182,7 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
                 <select
                   value={selectedHouseId}
                   onChange={(e) => handleSelectHouse(e.target.value)}
-                  className="w-full bg-white border border-[#E2E6D5] rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#3D4127] focus:outline-none focus:border-[#636B2F]"
+                  className="w-full bg-white border border-[#E5E5E5] rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[#111111] focus:outline-none focus:border-[#111111]"
                 >
                   <option value="">-- Select a House (Land Cost &amp; 10-Yr Value) --</option>
                   {houses.map(h => (
@@ -192,14 +192,14 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
                   ))}
                 </select>
                 {houseForecast && (
-                  <div className="grid grid-cols-2 gap-1.5 text-[10px] bg-white p-2 rounded-lg border border-[#E2E6D5]">
+                  <div className="grid grid-cols-2 gap-1.5 text-[10px] bg-white p-2 rounded-lg border border-[#EAEAEA]">
                     <div>
-                      <span className="text-[#5A613A] block">Land Cost Now</span>
-                      <span className="font-bold text-[#0284C7]">{houseForecast.current_land_formatted}</span>
+                      <span className="text-[#737373] block">Land Cost Now</span>
+                      <span className="font-semibold text-[#111111]">{houseForecast.current_land_formatted}</span>
                     </div>
                     <div>
-                      <span className="text-[#5A613A] block">10-Year Est. Value</span>
-                      <span className="font-bold text-[#3D4127]">{houseForecast.projected_10yr_total_formatted}</span>
+                      <span className="text-[#737373] block">10-Year Est. Value</span>
+                      <span className="font-semibold text-[#10B981]">{houseForecast.projected_10yr_total_formatted}</span>
                     </div>
                   </div>
                 )}
@@ -215,15 +215,15 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
                 className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap ${
                     m.sender === 'user'
-                      ? 'bg-[#636B2F] text-white rounded-br-none shadow-md'
-                      : 'bg-[#FFFFFF] text-[#3D4127] border border-[#E2E6D5] rounded-bl-none shadow-sm'
+                      ? 'bg-[#111111] text-white rounded-br-sm'
+                      : 'bg-white text-[#111111] border border-[#EAEAEA] rounded-bl-sm shadow-[0_1px_4px_rgba(0,0,0,0.03)]'
                   }`}
                 >
                   <p>{m.content}</p>
                   {m.provider_used && (
-                    <div className="mt-2 pt-1 border-t border-[#E2E6D5]/60 text-[9px] text-[#636B2F] flex items-center justify-between">
+                    <div className="mt-2 pt-1 border-t border-[#EAEAEA] text-[9px] text-[#737373] flex items-center justify-between">
                       <span>Source: {m.provider_used}</span>
                     </div>
                   )}
@@ -232,9 +232,9 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="bg-[#FFFFFF] border border-[#E2E6D5] rounded-xl px-3.5 py-2 text-xs text-[#636B2F] flex items-center space-x-2 shadow-sm">
-                  <RefreshCw className="w-3.5 h-3.5 text-[#636B2F] animate-spin" />
-                  <span>Synthesizing institutional context...</span>
+                <div className="bg-white border border-[#EAEAEA] rounded-2xl px-3.5 py-2 text-xs text-[#525252] flex items-center space-x-2">
+                  <RefreshCw className="w-3.5 h-3.5 text-[#111111] animate-spin" />
+                  <span>Analyzing property intelligence...</span>
                 </div>
               </div>
             )}
@@ -242,12 +242,12 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
           </div>
 
           {/* Quick Prompts */}
-          <div className="px-4 py-2 bg-[#FAFBF7] border-t border-[#E2E6D5] flex items-center space-x-2 overflow-x-auto no-scrollbar">
+          <div className="px-4 py-2 bg-[#FAFAFA] border-t border-[#EAEAEA] flex items-center space-x-2 overflow-x-auto no-scrollbar">
             {quickPrompts.map((p, i) => (
               <button
                 key={i}
                 onClick={() => handleSendMessage(p)}
-                className="whitespace-nowrap px-2.5 py-1 rounded-md bg-[#FFFFFF] hover:bg-[#D4DE95]/40 border border-[#E2E6D5] text-[10px] text-[#636B2F] hover:text-[#3D4127] transition-colors"
+                className="whitespace-nowrap px-2.5 py-1 rounded-full bg-white hover:bg-[#111111] border border-[#E5E5E5] text-[10px] text-[#525252] hover:text-white transition-colors cursor-pointer"
               >
                 {p}
               </button>
@@ -255,7 +255,7 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
           </div>
 
           {/* Input Footer */}
-          <div className="p-3 bg-[#FFFFFF] border-t border-[#E2E6D5]">
+          <div className="p-3 bg-white border-t border-[#EAEAEA]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -265,16 +265,16 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
             >
               <input
                 type="text"
-                placeholder="Ask about valuation factors, DTI, LTV, risk..."
+                placeholder="Ask about house land cost, 10-yr value, mortgages..."
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 disabled={loading}
-                className="flex-1 bg-[#FAFBF7] border border-[#E2E6D5] rounded-xl px-3.5 py-2 text-xs text-[#3D4127] placeholder-[#636B2F]/60 focus:outline-none focus:border-[#636B2F] transition-colors disabled:opacity-50"
+                className="flex-1 bg-[#F7F7F7] border border-[#E5E5E5] rounded-full px-4 py-2 text-xs text-[#111111] placeholder-[#737373] focus:outline-none focus:border-[#111111] transition-colors disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={loading || !inputMessage.trim()}
-                className="p-2 rounded-xl bg-[#636B2F] hover:bg-[#3D4127] text-white disabled:opacity-40 transition-colors shadow-md"
+                className="p-2.5 rounded-full bg-[#111111] hover:bg-[#262626] text-white disabled:opacity-40 transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>

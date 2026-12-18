@@ -102,12 +102,12 @@ const PropertyList = () => {
       {/* Header Actions */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold text-[#3D4127] tracking-tight">Property Asset Portfolio</h2>
-          <p className="text-xs text-[#636B2F]">Manage institutional real estate collateral and automated valuation records.</p>
+          <h2 className="text-xl font-semibold text-[#111111] tracking-tight">Property Asset Portfolio</h2>
+          <p className="text-xs text-[#737373]">Manage real estate collateral and automated valuation records.</p>
         </div>
         <button
           onClick={() => setModalOpen(true)}
-          className="px-4 py-2.5 rounded-xl bg-[#636B2F] hover:bg-[#3D4127] text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors shadow-lg shadow-[#636B2F]/20"
+          className="px-4 py-2.5 rounded-full bg-[#111111] hover:bg-[#262626] text-white text-xs font-medium flex items-center space-x-1.5 transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Register New Property</span>
@@ -115,22 +115,22 @@ const PropertyList = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-[#FFFFFF] border border-[#E2E6D5] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="bg-white border border-[#EAEAEA] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#636B2F] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search address or title..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#FAFBF7] border border-[#E2E6D5] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#3D4127] placeholder-[#636B2F]/60 focus:outline-none focus:border-[#636B2F]"
+            className="w-full bg-[#F7F7F7] border border-[#E5E5E5] rounded-full pl-8 pr-3 py-1.5 text-xs text-[#111111] placeholder-[#737373] focus:outline-none focus:border-[#111111]"
           />
         </div>
 
         <select
           value={cityFilter}
           onChange={(e) => setCityFilter(e.target.value)}
-          className="bg-[#FAFBF7] border border-[#E2E6D5] rounded-lg px-3 py-1.5 text-xs text-[#3D4127] focus:outline-none focus:border-[#636B2F]"
+          className="bg-[#F7F7F7] border border-[#E5E5E5] rounded-full px-3 py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
         >
           <option value="">All Cities</option>
           <option value="Mumbai">Mumbai</option>
@@ -142,7 +142,7 @@ const PropertyList = () => {
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="bg-[#FAFBF7] border border-[#E2E6D5] rounded-lg px-3 py-1.5 text-xs text-[#3D4127] focus:outline-none focus:border-[#636B2F]"
+          className="bg-[#F7F7F7] border border-[#E5E5E5] rounded-full px-3 py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
         >
           <option value="">All Property Types</option>
           <option value="Apartment">Apartment</option>
@@ -154,7 +154,7 @@ const PropertyList = () => {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-[#FAFBF7] border border-[#E2E6D5] rounded-lg px-3 py-1.5 text-xs text-[#3D4127] focus:outline-none focus:border-[#636B2F]"
+          className="bg-[#F7F7F7] border border-[#E5E5E5] rounded-full px-3 py-1.5 text-xs text-[#111111] focus:outline-none focus:border-[#111111]"
         >
           <option value="">All Statuses</option>
           <option value="Active">Active Collateral</option>
@@ -165,12 +165,12 @@ const PropertyList = () => {
 
       {/* Property Cards Grid */}
       {loading ? (
-        <div className="text-center py-12 text-xs text-[#636B2F]">Loading registered properties...</div>
+        <div className="text-center py-12 text-xs text-[#737373]">Loading registered properties...</div>
       ) : properties.length === 0 ? (
-        <div className="bg-[#FFFFFF] border border-[#E2E6D5] rounded-2xl p-12 text-center">
-          <Building2 className="w-10 h-10 text-[#BAC095] mx-auto mb-3 opacity-60" />
-          <h3 className="text-sm font-bold text-[#3D4127]">No Properties Match Criteria</h3>
-          <p className="text-xs text-[#636B2F] mt-1">Try adjusting your filters or register a new property asset.</p>
+        <div className="bg-white border border-[#EAEAEA] rounded-2xl p-12 text-center">
+          <Building2 className="w-10 h-10 text-[#D4D4D8] mx-auto mb-3" />
+          <h3 className="text-sm font-semibold text-[#111111]">No Properties Match Criteria</h3>
+          <p className="text-xs text-[#737373] mt-1">Try adjusting your filters or register a new property asset.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -181,21 +181,21 @@ const PropertyList = () => {
                 setSelectedProperty(p);
                 setDetailModalOpen(true);
               }}
-              className="bg-[#FFFFFF] border border-[#E2E6D5] hover:border-[#636B2F]/60 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-1 shadow-md flex flex-col justify-between"
+              className="bg-white border border-[#EAEAEA] hover:border-[#111111] rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-1 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col justify-between"
             >
               <div>
                 {/* Image Banner */}
-                <div className="h-44 bg-[#FAFBF7] relative overflow-hidden group">
+                <div className="h-44 bg-[#F4F4F5] relative overflow-hidden group">
                   <PropertyImage
                     src={p.image_url}
                     alt={p.name}
                     propertyType={p.property_type}
                     className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
                   />
-                  <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/90 backdrop-blur-sm border border-[#BAC095] text-[10px] font-semibold text-[#3D4127] shadow-sm">
+                  <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-sm text-[10px] font-medium text-[#111111] shadow-sm">
                     {p.property_type}
                   </div>
-                  <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#D4DE95]/60 border border-[#BAC095] text-[10px] font-bold text-[#3D4127] shadow-sm">
+                  <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-white/95 text-[10px] font-semibold text-[#10B981] shadow-sm">
                     {p.status}
                   </div>
 
@@ -205,10 +205,10 @@ const PropertyList = () => {
                       e.stopPropagation();
                       setViewer3DProperty(p);
                     }}
-                    className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/65 hover:bg-[#636B2F] backdrop-blur-md text-white text-[11px] font-bold flex items-center space-x-1.5 transition-all shadow-md border border-white/20 cursor-pointer"
+                    className="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-full bg-[#111111]/85 hover:bg-[#111111] backdrop-blur-md text-white text-[11px] font-medium flex items-center space-x-1.5 transition-all cursor-pointer"
                     title="Explore in 3D"
                   >
-                    <Compass className="w-3.5 h-3.5 text-[#D4DE95]" />
+                    <Compass className="w-3.5 h-3.5" />
                     <span>3D View</span>
                   </button>
                 </div>
@@ -216,51 +216,51 @@ const PropertyList = () => {
                 {/* Content */}
                 <div className="p-5 space-y-3">
                   <div>
-                    <h3 className="text-sm font-bold text-[#3D4127] truncate">{p.name}</h3>
-                    <div className="flex items-center space-x-1 text-xs text-[#636B2F] mt-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#636B2F] flex-shrink-0" />
+                    <h3 className="text-sm font-semibold text-[#111111] truncate">{p.name}</h3>
+                    <div className="flex items-center space-x-1 text-xs text-[#737373] mt-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#737373] flex-shrink-0" />
                       <span className="truncate">{p.locality}, {p.city}</span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 py-2 border-y border-[#E2E6D5] text-center text-xs text-[#636B2F]">
+                  <div className="grid grid-cols-3 gap-2 py-2 border-y border-[#F0F0F0] text-center text-xs text-[#525252]">
                     <div className="flex items-center justify-center space-x-1">
-                      <Bed className="w-3.5 h-3.5 text-[#636B2F]" />
+                      <Bed className="w-3.5 h-3.5 text-[#737373]" />
                       <span>{p.bedrooms} BHK</span>
                     </div>
                     <div className="flex items-center justify-center space-x-1">
-                      <Bath className="w-3.5 h-3.5 text-[#636B2F]" />
+                      <Bath className="w-3.5 h-3.5 text-[#737373]" />
                       <span>{p.bathrooms} Baths</span>
                     </div>
                     <div className="flex items-center justify-center space-x-1">
-                      <Car className="w-3.5 h-3.5 text-[#636B2F]" />
+                      <Car className="w-3.5 h-3.5 text-[#737373]" />
                       <span>{p.parking_spaces} Park</span>
                     </div>
                   </div>
 
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-[#636B2F]">Built-up Area:</span>
-                    <span className="font-semibold text-[#3D4127]">{p.built_up_area_sqft} sqft</span>
+                    <span className="text-[#737373]">Built-up Area:</span>
+                    <span className="font-semibold text-[#111111]">{p.built_up_area_sqft} sqft</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-[#636B2F]">Quality Grade:</span>
-                    <span className="font-semibold text-[#636B2F]">{p.construction_quality}</span>
+                    <span className="text-[#737373]">Quality Grade:</span>
+                    <span className="font-semibold text-[#111111]">{p.construction_quality}</span>
                   </div>
                 </div>
               </div>
 
               {/* Card Footer with Valuation */}
-              <div className="px-5 py-3.5 bg-[#FAFBF7] border-t border-[#E2E6D5] flex items-center justify-between">
+              <div className="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-[#636B2F] uppercase block font-medium">Assessed ML Value</span>
-                  <span className="text-base font-extrabold text-[#3D4127]">
+                  <span className="text-[10px] text-[#737373] uppercase block font-medium">Assessed ML Value</span>
+                  <span className="text-base font-semibold text-[#111111]">
                     INR {p.estimated_value ? (p.estimated_value / 10000000).toFixed(2) + ' Cr' : 'Unvalued'}
                   </span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={(e) => handleDelete(p.id, e)}
-                    className="p-1.5 text-[#636B2F] hover:text-[#DC2626] hover:bg-[#FFFFFF] rounded-lg transition-colors"
+                    className="p-1.5 text-[#737373] hover:text-[#DC2626] hover:bg-white rounded-lg transition-colors cursor-pointer"
                     title="Delete property"
                   >
                     <Trash2 className="w-4 h-4" />

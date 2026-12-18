@@ -39,7 +39,7 @@ const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFBF7] flex items-center justify-center text-xs text-[#636B2F]">
+      <div className="min-h-screen bg-[#F7F7F7] flex items-center justify-center text-xs text-[#525252]">
         Initializing Gruha Anwesh secure session...
       </div>
     );

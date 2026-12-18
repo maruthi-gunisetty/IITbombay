@@ -144,14 +144,14 @@ const SettingsPage = () => {
       
       {/* Header */}
       <div>
-        <h2 className="text-xl font-extrabold text-[#0F172A] tracking-tight">System Configuration & BYOK</h2>
-        <p className="text-xs text-[#475569]">
-          Manage account parameters, security settings, and dual API key management (Bring Your Own Key).
+        <h2 className="text-xl font-semibold text-[#111111] tracking-tight">System Configuration &amp; BYOK</h2>
+        <p className="text-xs text-[#737373]">
+          Manage account parameters, security settings, and personal Gemini API key configuration (Bring Your Own Key).
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex space-x-2 border-b border-[#E2E8F0] pb-3 text-xs">
+      <div className="flex space-x-2 border-b border-[#EAEAEA] pb-3 text-xs">
         {[
           { id: 'ai_keys', label: 'AI & BYOK Key Management', icon: Key },
           { id: 'profile', label: 'Profile Information', icon: User },
@@ -162,10 +162,10 @@ const SettingsPage = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-xl font-semibold flex items-center space-x-2 transition-colors ${
+              className={`px-4 py-2 rounded-full font-medium flex items-center space-x-2 transition-colors cursor-pointer ${
                 activeTab === tab.id
-                  ? 'bg-[#3978F6] text-white shadow-md shadow-[#3978F6]/20'
-                  : 'bg-[#FFFFFF] text-[#475569] hover:text-[#0F172A]'
+                  ? 'bg-[#111111] text-white'
+                  : 'bg-white border border-[#EAEAEA] text-[#525252] hover:text-[#111111]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
