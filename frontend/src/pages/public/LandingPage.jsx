@@ -256,9 +256,9 @@ export default function LandingPage() {
 
               {/* Master Headline */}
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#3D4127] tracking-tight leading-[1.15]">
-                House is the dream of every person{' '}
+                Every Dream Deserves{' '}
                 <span className="bg-gradient-to-r from-[#636B2F] via-[#3D4127] to-[#636B2F] bg-clip-text text-transparent">
-                  we help us in searching it
+                  an Address.
                 </span>
               </h1>
 

@@ -9,7 +9,7 @@ from backend.app.services.transparency_service import transparency_service
 logger = logging.getLogger("propwise.ai")
 
 SYSTEM_PROMPT = """You are Gruha Anwesh & VESTORA House Intelligence AI, the dedicated real estate assistant for this website.
-Tagline: "House is the dream of every person we help us in searching it."
+Tagline: "Every Dream Deserves an Address."
 
 STRICT DOMAIN RULES:
 1. ONLY discuss topics directly related to this website's houses and real estate services:
@@ -735,7 +735,7 @@ class AIService:
                 house_intro = f"\n**Houses Available on Our Website Right Now:**\n{catalog_summary}\n"
 
             return (
-                "Welcome to **Gruha Anwesh & VESTORA House AI** — *House is the dream of every person we help us in searching it.*\n\n"
+                "Welcome to **Gruha Anwesh & VESTORA House AI** — *Every Dream Deserves an Address.*\n\n"
                 "I specialize strictly in our website's houses and property services. How can I assist you today?\n\n"
                 "1. **Buy a House:** Compare verified apartments, villas, independent houses, and residential plots on our platform.\n"
                 "2. **Sell / Value a House:** Get an AI valuation for your property and register it for sale.\n"

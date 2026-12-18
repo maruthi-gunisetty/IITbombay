@@ -12,7 +12,7 @@ except ImportError:
 
 class Settings(BaseModel):
     PROJECT_NAME: str = "GRUHA ANWESH"
-    TAGLINE: str = "House is the dream of every person we help us in searching it."
+    TAGLINE: str = "Every Dream Deserves an Address."
     API_V1_STR: str = "/api"
     SECRET_KEY: str = os.getenv("SECRET_KEY", "propwise_super_secret_jwt_key_2026_enterprise_production_grade")
     AES_ENCRYPTION_KEY: str = os.getenv("AES_ENCRYPTION_KEY", "0123456789abcdef0123456789abcdef")  # 32 bytes hex for AES-256

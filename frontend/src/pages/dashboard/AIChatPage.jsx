@@ -83,7 +83,7 @@ const AIChatPage = () => {
       {
         sender: 'assistant',
         content:
-          'Welcome to Gruha Anwesh House Intelligence AI ("House is the dream of every person we help us in searching it").\n\n' +
+          'Welcome to Gruha Anwesh House Intelligence AI ("Every Dream Deserves an Address.").\n\n' +
           'I assist strictly with topics related to our website\'s houses: buying a house, selling/valuing your home, checking house mortgages, and estimating current land cost plus approximate 10-year future value.\n\n' +
           'Select any house from the dropdown above or say "Hi" to get started.'
       }
