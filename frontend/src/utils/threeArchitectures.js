@@ -159,6 +159,27 @@ function buildSurroundingLandmarks(scene, modelGroup, profile, floorMeshes) {
         modelGroup.add(stalk);
       }
     });
+  } else if (envType === 'desert_courtyard') {
+    // Rajasthan Sandstone Courtyard Arches, Desert Palms & Reflecting Oasis Pool
+    const sandstoneMat = new THREE.MeshStandardMaterial({ color: 0xd9a773, roughness: 0.85 });
+    const pavMat = new THREE.MeshStandardMaterial({ color: 0xc27c4e, roughness: 0.75 });
+    // Desert oasis reflection pool in courtyard
+    const oasisRim = new THREE.Mesh(new THREE.BoxGeometry(14, 0.7, 10), sandstoneMat);
+    oasisRim.position.set(0, 0.35, 22);
+    modelGroup.add(oasisRim);
+    const oasisWater = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.12, 8.2), envWaterMat);
+    oasisWater.position.set(0, 0.72, 22);
+    modelGroup.add(oasisWater);
+    // Flanking sandstone chhatri pillars
+    [[-16, 18], [16, 18], [-22, -14], [22, -14]].forEach(([px, pz]) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(1.6, 5.2, 1.6), sandstoneMat);
+      col.position.set(px, 2.6, pz);
+      modelGroup.add(col);
+      const dome = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.8, 8), pavMat);
+      dome.position.set(px, 6.0, pz);
+      modelGroup.add(dome);
+      addTropicalPalm(modelGroup, px + (px < 0 ? -5 : 5), pz, 6.8);
+    });
   } else if (envType === 'heritage_park') {
     // Circular carriage driveway & stone water fountain
     const driveMat = new THREE.MeshStandardMaterial({ color: 0xc2b9a7, roughness: 0.9 });
@@ -632,81 +653,89 @@ export function buildVillaModel(scene, property) {
   const s = profile.footprintScale;
   const fW = Math.round(25 * s);
   const fD = Math.round(19 * s);
+  const flipX = profile.wingLayout === 'L_wing_right' || profile.variantSeed % 2 === 1 ? -1 : 1;
 
   // 1. Foundation Slab & Hardwood Interior
   const foundation = new THREE.Mesh(new THREE.BoxGeometry(fW + 2, 0.45, fD + 2), travertineMat);
-  foundation.position.set(-2, 0.22, 0);
+  foundation.position.set(-2 * flipX, 0.22, 0);
   foundation.receiveShadow = true;
   modelGroup.add(foundation);
   floorMeshes.push(foundation);
 
   const intFloor = new THREE.Mesh(new THREE.BoxGeometry(fW, 0.1, fD), oakFloorMat);
-  intFloor.position.set(-2, 0.48, 0);
+  intFloor.position.set(-2 * flipX, 0.48, 0);
   intFloor.receiveShadow = true;
   modelGroup.add(intFloor);
   floorMeshes.push(intFloor);
 
   // 2. Ground Level Walls & Glass Sliders
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(fW, 5.2, 0.4), travertineMat);
-  backWall.position.set(-2, 3.0, -fD / 2);
+  backWall.position.set(-2 * flipX, 3.0, -fD / 2);
   backWall.castShadow = true;
   modelGroup.add(backWall);
 
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, fD), travertineMat);
-  leftWall.position.set(-2 - fW / 2, 3.0, 0);
-  leftWall.castShadow = true;
-  modelGroup.add(leftWall);
+  const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5.2, fD), travertineMat);
+  sideWall.position.set((-2 - (fW / 2) * flipX), 3.0, 0);
+  sideWall.castShadow = true;
+  modelGroup.add(sideWall);
+
+  // Secondary Courtyard Wing Volume for U_courtyard / pavilion_split
+  if (profile.wingLayout === 'U_courtyard' || profile.wingLayout === 'pavilion_split') {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(8, 5.0, 12), travertineMat);
+    wing.position.set((fW / 2 - 2) * flipX, 2.7, -4);
+    wing.castShadow = true;
+    modelGroup.add(wing);
+  }
 
   const midPillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 5.2, 0.6), trimWoodMat);
-  midPillar.position.set(-2, 3.0, fD / 2);
+  midPillar.position.set(-2 * flipX, 3.0, fD / 2);
   midPillar.castShadow = true;
   modelGroup.add(midPillar);
 
   const glassSliders = new THREE.Mesh(new THREE.BoxGeometry(fW - 2, 4.8, 0.1), glassMat);
-  glassSliders.position.set(-2, 2.9, fD / 2);
+  glassSliders.position.set(-2 * flipX, 2.9, fD / 2);
   modelGroup.add(glassSliders);
 
-  // 3. Unique Upper Tier Volumes Based on Property's Floor Count (2 or 3 Floors)
-  const upperOffset = profile.envType === 'ocean' ? 2.5 : profile.envType === 'golf' ? -3.0 : 0;
+  // 3. Unique Upper Tier Volumes Based on Floors & Variant
+  const upperOffset = (profile.variantSeed % 3 === 0 ? 2.8 : profile.variantSeed % 3 === 1 ? -2.8 : 0) * flipX;
   const secondFloorSlab = new THREE.Mesh(new THREE.BoxGeometry(fW * 0.82, 0.38, fD * 0.78), travertineMat);
-  secondFloorSlab.position.set(-2 + upperOffset, 5.6, -1.5);
+  secondFloorSlab.position.set(-2 * flipX + upperOffset, 5.6, -1.5);
   secondFloorSlab.castShadow = true;
   secondFloorSlab.receiveShadow = true;
   modelGroup.add(secondFloorSlab);
   floorMeshes.push(secondFloorSlab);
 
   const sfWallB = new THREE.Mesh(new THREE.BoxGeometry(fW * 0.82, 4.2, 0.35), travertineMat);
-  sfWallB.position.set(-2 + upperOffset, 7.8, -1.5 - (fD * 0.78) / 2);
+  sfWallB.position.set(-2 * flipX + upperOffset, 7.8, -1.5 - (fD * 0.78) / 2);
   sfWallB.castShadow = true;
   modelGroup.add(sfWallB);
 
   const sfGlassF = new THREE.Mesh(new THREE.BoxGeometry(fW * 0.8, 3.8, 0.1), glassMat);
-  sfGlassF.position.set(-2 + upperOffset, 7.7, -1.5 + (fD * 0.78) / 2);
+  sfGlassF.position.set(-2 * flipX + upperOffset, 7.7, -1.5 + (fD * 0.78) / 2);
   modelGroup.add(sfGlassF);
 
-  // Cantilevered Balcony Accent Band
   const sfTrim = new THREE.Mesh(new THREE.BoxGeometry(fW * 0.84, 0.3, fD * 0.8), accentMat);
-  sfTrim.position.set(-2 + upperOffset, 5.45, -1.5);
+  sfTrim.position.set(-2 * flipX + upperOffset, 5.45, -1.5);
   modelGroup.add(sfTrim);
 
   let topRoofY = 10.1;
   if (profile.floors >= 3) {
-    // 3rd Floor Penthouse Sky Pavilion (e.g., Worli 3F or Pali Hill 3F)
     const thirdSlab = new THREE.Mesh(new THREE.BoxGeometry(fW * 0.5, 0.35, fD * 0.55), travertineMat);
-    thirdSlab.position.set(-4, 10.0, -2.5);
+    thirdSlab.position.set(-4 * flipX, 10.0, -2.5);
     thirdSlab.castShadow = true;
     modelGroup.add(thirdSlab);
     const thirdGlass = new THREE.Mesh(new THREE.BoxGeometry(fW * 0.48, 3.6, fD * 0.52), glassMat);
-    thirdGlass.position.set(-4, 11.9, -2.5);
+    thirdGlass.position.set(-4 * flipX, 11.9, -2.5);
     modelGroup.add(thirdGlass);
     topRoofY = 13.8;
   }
 
-  // 4. Infinity Swimming Pool (Front Sea-Facing for Worli, Right Deck for others)
-  const poolX = profile.envType === 'ocean' ? -2 : fW / 2 + 4.5;
-  const poolZ = profile.envType === 'ocean' ? fD / 2 + 5.5 : 0;
-  const poolW = profile.envType === 'ocean' ? 16 : 11;
-  const poolD = profile.envType === 'ocean' ? 8 : 16;
+  // 4. Pool Placement Driven by profile.poolSide (front, left, or right)
+  const isFrontPool = profile.poolSide === 'front';
+  const poolX = isFrontPool ? -2 * flipX : profile.poolSide === 'left' ? -(fW / 2 + 5.5) : fW / 2 + 4.5;
+  const poolZ = isFrontPool ? fD / 2 + 5.5 : 0;
+  const poolW = isFrontPool ? 16 : 11;
+  const poolD = isFrontPool ? 8 : 16;
 
   const poolDeck = new THREE.Mesh(new THREE.BoxGeometry(poolW + 2, 0.35, poolD + 2), teakDeckMat);
   poolDeck.position.set(poolX, 0.2, poolZ);
@@ -722,15 +751,30 @@ export function buildVillaModel(scene, property) {
   poolLight.position.set(poolX, 0.6, poolZ);
   scene.add(poolLight);
 
-  // 5. Roof Crown (Removable in Dollhouse mode)
+  // 5. Roof Crown (Varying Pergola Sun-Louvers vs Cantilevered Crown vs Stepped Roof)
   const roofGroup = new THREE.Group();
   const roof = new THREE.Mesh(
     new THREE.BoxGeometry(fW + 2, 0.5, fD + 2),
     new THREE.MeshStandardMaterial({ color: profile.palette.roofHex, roughness: 0.5 })
   );
-  roof.position.set(-2, topRoofY, -1.5);
+  roof.position.set(-2 * flipX, topRoofY, -1.5);
   roof.castShadow = true;
   roofGroup.add(roof);
+
+  if (profile.roofStyle === 'pergola_overhang') {
+    for (let px = -fW / 2; px <= fW / 2; px += 2.2) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 6), trimWoodMat);
+      slat.position.set(px, 5.7, fD / 2 + 2.5);
+      roofGroup.add(slat);
+    }
+  } else if (profile.roofStyle === 'stepped_crown') {
+    const crown = new THREE.Mesh(
+      new THREE.BoxGeometry(fW * 0.55, 0.6, fD * 0.55),
+      accentMat
+    );
+    crown.position.set(-2 * flipX, topRoofY + 0.55, -1.5);
+    roofGroup.add(crown);
+  }
   modelGroup.add(roofGroup);
 
   // Interior Sofa & Island

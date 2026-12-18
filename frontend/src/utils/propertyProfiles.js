@@ -1,11 +1,18 @@
 /**
  * Deterministic Architectural, Area & Surroundings Profile Generator
  * Derives a unique 3D architectural style, environmental surroundings,
- * proportional footprint scale, color palette, floor layouts, and room
- * dimensional schedule for every house based on its real attributes.
+ * proportional footprint scale, color palette, variant geometry, floor
+ * layouts, and room dimensional schedule for all 50+ houses.
  */
 
-const SQFT_TO_SQM = 0.092903;
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
 
 function fmtDims(wFt, dFt) {
   const wM = (wFt * 0.3048).toFixed(2);
@@ -17,6 +24,17 @@ function fmtDims(wFt, dFt) {
   };
 }
 
+const ARCHITECTURAL_PALETTES = [
+  { wallHex: 0xf4f2ed, trimHex: 0x262626, accentHex: 0x8b6f47, roofHex: 0x2b303a }, // Alabaster & Walnut
+  { wallHex: 0xf9f6f0, trimHex: 0x3d2b1f, accentHex: 0x0ea5e9, roofHex: 0x2a2420 }, // Coastal Cedar & Ocean Glass
+  { wallHex: 0xefe9de, trimHex: 0x4a3525, accentHex: 0xc26d3a, roofHex: 0x7c3f2c }, // Warm Sandstone & Terracotta
+  { wallHex: 0xfafaf8, trimHex: 0x1f2937, accentHex: 0x10b981, roofHex: 0x18181b }, // Alpine White & Fairway Emerald
+  { wallHex: 0xe9e6df, trimHex: 0x37393a, accentHex: 0x9c8b75, roofHex: 0x2c2e30 }, // Deccan Granite & Limestone
+  { wallHex: 0xf5efe6, trimHex: 0x5b3a29, accentHex: 0xd97706, roofHex: 0x8c3b20 }, // Rajasthan Haveli Pink-Ochre
+  { wallHex: 0xf2f4f7, trimHex: 0x1e293b, accentHex: 0x38bdf8, roofHex: 0x0f172a }, // Metro Cool Slate & Glass
+  { wallHex: 0xfaf7f0, trimHex: 0xd6cfc2, accentHex: 0x6b4c35, roofHex: 0x7c3f2c }, // Heritage Ivory & Teak
+];
+
 export function getPropertyArchitecturalProfile(property = {}, transparency = {}) {
   const id = Number(property?.id || 1);
   const name = (property?.name || 'Residence').trim();
@@ -25,6 +43,8 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
   const locality = (property?.locality || '').trim();
   const state = (property?.state || '').trim();
   const combined = `${name} ${typeStr} ${locality} ${city} ${state}`.toLowerCase();
+
+  const variantSeed = hashString(`${id}-${name}-${locality}`) + id * 13;
 
   const builtUpSqft = Number(property?.built_up_area_sqft || transparency?.built_up_area_sqft || 2400);
   const landSqft = Number(property?.land_area_sqft || transparency?.property_type_details?.total_project_land_area_sqft || 0);
@@ -37,119 +57,204 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
   const floors = Math.max(1, Number(property?.floors ?? 1));
   const parking = Math.max(0, Number(property?.parking_spaces ?? 2));
 
-  // 1. Determine specific architectural archetype & surroundings
+  // 1. Sector / Surrounding Environment Detection across all 50+ homes
   let archetype = 'villa';
   let envType = 'urban_avenue';
   let envLabel = `${locality || city || 'Residential'} Neighborhood`;
   let roadLabel = `${locality ? locality.toUpperCase() : 'AVENUE'} ACCESS ROAD`;
   let blueprintTemplate = 'courtyard_villa';
-  let palette = {
-    wallHex: 0xf4f2ed,
-    trimHex: 0x262626,
-    accentHex: 0x8b6f47,
-    roofHex: 0x2b303a,
-    groundHex: 0x5c7a44,
-    waterHex: 0x00a8c6
-  };
   let hasPool = false;
   let hasGarage = parking >= 1;
+  let paletteIdx = variantSeed % ARCHITECTURAL_PALETTES.length;
+  let groundHex = 0x5c7a44;
+  let waterHex = 0x00a8c6;
 
   if (combined.includes('plot') || combined.includes('land parcel') || (typeStr.toLowerCase().includes('plot') && builtUpSqft === 0)) {
     archetype = 'plot';
     envType = 'capital_plot';
-    envLabel = `${locality || city || 'Capital Region'} Plotted Plains & 40-Ft Avenue`;
+    envLabel = `${locality || city || 'Growth'} Corridor Plains & Paved Avenue`;
     roadLabel = '40 FT BITUMEN LAYOUT ROAD';
     blueprintTemplate = 'plot';
-    palette = { wallHex: 0xf8f9fa, trimHex: 0xd32f2f, accentHex: 0x1e293b, roofHex: 0x334155, groundHex: 0x628547, waterHex: 0x0284c7 };
-  } else if (typeStr.toLowerCase().includes('commercial') || combined.includes('cyber gateway') || combined.includes('executive floor') || combined.includes('hitec city')) {
+    groundHex = 0x628547;
+    paletteIdx = 3;
+  } else if (
+    typeStr.toLowerCase().includes('commercial') ||
+    combined.includes('cyber') ||
+    combined.includes('executive floor') ||
+    combined.includes('executive wing') ||
+    combined.includes('executive suite') ||
+    combined.includes('executive tech') ||
+    combined.includes('hitec city') ||
+    combined.includes('itpb') ||
+    combined.includes('gift city') ||
+    combined.includes('tidel') ||
+    combined.includes('it corridor')
+  ) {
     archetype = 'commercial';
     envType = 'it_corridor';
-    envLabel = `${locality || 'HITEC City'} Glass Corporate Skyline & Plaza`;
-    roadLabel = 'IT EXPRESS CORRIDOR PLAZA';
+    envLabel = `${locality || city} Glass Corporate Skyline & Tech Plaza`;
+    roadLabel = `${city ? city.toUpperCase() : 'IT'} EXPRESS CORRIDOR PLAZA`;
     blueprintTemplate = 'commercial_floor';
     hasGarage = false;
-    palette = { wallHex: 0xeaf0f6, trimHex: 0x1d2d44, accentHex: 0x0284c7, roofHex: 0x1b263b, groundHex: 0x334155, waterHex: 0x38bdf8 };
-  } else if (combined.includes('historic') || combined.includes('heritage') || combined.includes('colonial') || combined.includes('malabar')) {
+    groundHex = 0x334155;
+    paletteIdx = 6;
+  } else if (
+    combined.includes('udaipur') ||
+    combined.includes('jaipur') ||
+    combined.includes('pichola') ||
+    combined.includes('haveli') ||
+    combined.includes('sandstone')
+  ) {
+    archetype = 'heritage';
+    envType = 'desert_courtyard';
+    envLabel = `${locality || city} Sandstone Courtyard Arches & Lotus Pool`;
+    roadLabel = 'SANDSTONE ARCHWAY ARRIVAL COURT';
+    blueprintTemplate = 'heritage_estate';
+    hasPool = true;
+    hasGarage = true;
+    groundHex = 0x8f7a53;
+    paletteIdx = 5;
+  } else if (
+    combined.includes('historic') ||
+    combined.includes('heritage') ||
+    combined.includes('colonial') ||
+    combined.includes('malabar') ||
+    combined.includes('lutyens') ||
+    combined.includes('white town') ||
+    combined.includes('fort kochi')
+  ) {
     archetype = 'heritage';
     envType = 'heritage_park';
-    envLabel = 'Malabar Hill Banyan Lawn, Carriage Fountain & Bay Horizon';
+    envLabel = `${locality || city} Heritage Banyan Lawn & Carriage Fountain`;
     roadLabel = 'CIRCULAR CARRIAGE DRIVE & HERITAGE GATE';
     blueprintTemplate = 'heritage_estate';
     hasPool = false;
     hasGarage = true;
-    palette = { wallHex: 0xfaf7f0, trimHex: 0xd6cfc2, accentHex: 0x6b4c35, roofHex: 0x7c3f2c, groundHex: 0x4f6f3a, waterHex: 0x1d8a99 };
-  } else if (combined.includes('highline') || combined.includes('powai') || (combined.includes('sky duplex'))) {
+    groundHex = 0x4f6f3a;
+    paletteIdx = 7;
+  } else if (
+    combined.includes('powai') ||
+    combined.includes('hussain sagar') ||
+    combined.includes('ulsoor') ||
+    combined.includes('bhojtal') ||
+    combined.includes('sukhna') ||
+    combined.includes('lakefront') ||
+    combined.includes('lakeview') ||
+    combined.includes('highline')
+  ) {
     archetype = 'penthouse';
     envType = 'lake';
-    envLabel = 'Powai Lake Waterfront Panorama & Hillside Skyline';
-    roadLabel = 'SKY ELEVATOR CORE & PRIVATE PLUNGE DECK';
+    envLabel = `${locality || city} Lakefront Waterfront & Hillside Horizon`;
+    roadLabel = 'SKY ELEVATOR CORE & LAKESIDE PLUNGE DECK';
     blueprintTemplate = 'sky_duplex';
     hasPool = true;
     hasGarage = false;
-    palette = { wallHex: 0xf3f5f8, trimHex: 0x1b2330, accentHex: 0x38bdf8, roofHex: 0x151b24, groundHex: 0x3b6e8c, waterHex: 0x0096c7 };
-  } else if (combined.includes('magnolias') || combined.includes('golf')) {
+    groundHex = 0x3b6e8c;
+    paletteIdx = variantSeed % 2 === 0 ? 6 : 0;
+  } else if (combined.includes('golf') || combined.includes('magnolias') || combined.includes('fairway')) {
     archetype = 'villa';
     envType = 'golf';
-    envLabel = 'Golf Course Road 18-Hole Championship Fairways & Sand Bunkers';
+    envLabel = `${locality || city} 18-Hole Championship Golf Fairways & Bunkers`;
     roadLabel = 'PRIVATE FAIRWAY CART PATH & ARRIVAL COURT';
     blueprintTemplate = 'golf_villa';
     hasPool = true;
     hasGarage = true;
-    palette = { wallHex: 0xfafaf8, trimHex: 0x2c3531, accentHex: 0x10b981, roofHex: 0x232926, groundHex: 0x3f8f47, waterHex: 0x00b4d8 };
-  } else if (combined.includes('worli') || combined.includes('sea face') || combined.includes('ocean') || combined.includes('goa')) {
+    groundHex = 0x3f8f47;
+    paletteIdx = 3;
+  } else if (
+    combined.includes('worli') ||
+    combined.includes('sea face') ||
+    combined.includes('ocean') ||
+    combined.includes('alibaug') ||
+    combined.includes('mandwa') ||
+    combined.includes('anjuna') ||
+    combined.includes('goa') ||
+    combined.includes('ecr') ||
+    combined.includes('marine drive') ||
+    combined.includes('rushikonda')
+  ) {
     archetype = 'villa';
     envType = 'ocean';
-    envLabel = 'Worli Arabian Sea Promenade & Coconut Palm Shoreline';
-    roadLabel = 'SEA FACE PROMENADE DRIVE';
+    envLabel = `${locality || city} Oceanfront Promenade & Coastal Palm Shore`;
+    roadLabel = 'SEAFRONT PROMENADE DRIVE';
     blueprintTemplate = 'seafront_villa';
     hasPool = true;
     hasGarage = true;
-    palette = { wallHex: 0xf9f6f0, trimHex: 0x3d2b1f, accentHex: 0x0ea5e9, roofHex: 0x2a2420, groundHex: 0x527a48, waterHex: 0x0077b6 };
-  } else if (combined.includes('pali hill') || combined.includes('bandra') || combined.includes('sanctuary')) {
+    groundHex = 0x527a48;
+    paletteIdx = 1;
+  } else if (
+    combined.includes('pali hill') ||
+    combined.includes('whitefield palm') ||
+    combined.includes('koregaon park') ||
+    combined.includes('vasant vihar') ||
+    combined.includes('boat club') ||
+    combined.includes('sanctuary') ||
+    combined.includes('bamboo')
+  ) {
     archetype = 'villa';
     envType = 'bamboo_garden';
-    envLabel = 'Pali Hill Bamboo Groves & Terraced Stone Courtyard';
-    roadLabel = 'PALI HILL PRIVATE STONE LANE';
+    envLabel = `${locality || city} Botanical Bamboo Groves & Terraced Court`;
+    roadLabel = `${locality.toUpperCase()} PRIVATE STONE LANE`;
     blueprintTemplate = 'courtyard_villa';
     hasPool = true;
     hasGarage = true;
-    palette = { wallHex: 0xefe9de, trimHex: 0x4a3525, accentHex: 0xc26d3a, roofHex: 0x3a2d24, groundHex: 0x496d38, waterHex: 0x1ca3ec };
-  } else if (combined.includes('jubilee hills') || combined.includes('hilltop') || combined.includes('hyderabad')) {
+    groundHex = 0x496d38;
+    paletteIdx = 2;
+  } else if (
+    combined.includes('jubilee hills') ||
+    combined.includes('banjara hills') ||
+    combined.includes('lonavala') ||
+    combined.includes('yercaud') ||
+    combined.includes('hilltop') ||
+    combined.includes('granite') ||
+    combined.includes('basalt')
+  ) {
     archetype = 'villa';
     envType = 'hills_granite';
-    envLabel = 'Jubilee Hills Deccan Granite Boulders & Elevated Plateau';
+    envLabel = `${locality || city} Granite Boulders & Elevated Hilltop Ridge`;
     roadLabel = 'HILLTOP CREST MOTOR COURT';
     blueprintTemplate = 'hilltop_villa';
     hasPool = true;
     hasGarage = true;
-    palette = { wallHex: 0xe9e6df, trimHex: 0x37393a, accentHex: 0x9c8b75, roofHex: 0x2c2e30, groundHex: 0x6b7b4c, waterHex: 0x00a6fb };
-  } else if (combined.includes('yadiki') || combined.includes('leelavathi') || combined.includes('school')) {
+    groundHex = 0x6b7b4c;
+    paletteIdx = 4;
+  } else if (
+    combined.includes('yadiki') ||
+    combined.includes('leelavathi') ||
+    combined.includes('school') ||
+    combined.includes('vidyanagar') ||
+    combined.includes('tirupati') ||
+    combined.includes('campus')
+  ) {
     archetype = 'house';
     envType = 'school_town';
-    envLabel = `${locality || 'Near High School'}, ${city || 'Yadiki'} Town Lane & Campus Trees`;
-    roadLabel = 'HIGH SCHOOL LANE · 30 FT ROAD';
-    blueprintTemplate = 'compact_home';
+    envLabel = `${locality || 'Campus Road'}, ${city || 'Town'} Education Zone Lane`;
+    roadLabel = 'CAMPUS AVENUE · 30 FT TOWN ROAD';
+    blueprintTemplate = floors <= 1 ? 'compact_home' : 'independent_g1';
     hasPool = false;
     hasGarage = true;
-    palette = { wallHex: 0xf7f4ec, trimHex: 0x4f463c, accentHex: 0xb45309, roofHex: 0x9a3412, groundHex: 0x65834a, waterHex: 0x0284c7 };
-  } else if (typeStr.toLowerCase().includes('independent') || combined.includes('nilayam') || combined.includes('visakhapatnam')) {
+    groundHex = 0x65834a;
+    paletteIdx = 2;
+  } else if (typeStr.toLowerCase().includes('independent') || combined.includes('nilayam') || combined.includes('gokulam') || combined.includes('benz circle') || combined.includes('sector 9')) {
     archetype = 'house';
     envType = 'coastal_sector';
-    envLabel = `${locality || 'MVP Colony'}, ${city || 'Visakhapatnam'} Coastal Palm Sector`;
-    roadLabel = 'MVP SECTOR 4 RESIDENTIAL STREET';
+    envLabel = `${locality || 'Sector Lane'}, ${city || 'Metro'} Residential Enclave`;
+    roadLabel = `${locality ? locality.toUpperCase() : 'RESIDENTIAL'} SECTOR STREET`;
     blueprintTemplate = 'independent_g1';
     hasPool = false;
     hasGarage = true;
-    palette = { wallHex: 0xf6f1e7, trimHex: 0x5c4033, accentHex: 0xc2410c, roofHex: 0xa44a2a, groundHex: 0x5b7c42, waterHex: 0x0284c7 };
-  } else if (typeStr.toLowerCase().includes('apartment') || typeStr.toLowerCase().includes('flat') || combined.includes('emerald')) {
+    groundHex = 0x5b7c42;
+    paletteIdx = 0;
+  } else if (typeStr.toLowerCase().includes('apartment') || typeStr.toLowerCase().includes('flat')) {
     archetype = 'apartment';
     envType = 'urban_avenue';
-    envLabel = `${locality || 'Indiranagar'}, ${city || 'Bengaluru'} Tree-Lined Avenue`;
-    roadLabel = 'MAIN AVENUE & RESIDENTIAL LIFT CORE';
+    envLabel = `${locality || 'Main Road'}, ${city || 'Metro'} Tree-Lined Urban Avenue`;
+    roadLabel = `${city ? city.toUpperCase() : 'METRO'} AVENUE & LIFT CORE`;
     blueprintTemplate = 'urban_apartment';
     hasPool = false;
     hasGarage = false;
-    palette = { wallHex: 0xf2f4f7, trimHex: 0x263238, accentHex: 0x10b981, roofHex: 0x1e293b, groundHex: 0x527944, waterHex: 0x0284c7 };
+    groundHex = 0x527944;
+    paletteIdx = 6;
   } else if (typeStr.toLowerCase().includes('penthouse')) {
     archetype = 'penthouse';
     envType = 'urban_avenue';
@@ -174,13 +279,28 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
     blueprintTemplate = 'independent_g1';
   }
 
-  // 2. Proportional Scale Factor derived from Built-up Area
+  // Per-property deterministic visual variations so no two homes match
+  const wingLayouts = ['L_wing_left', 'L_wing_right', 'U_courtyard', 'pavilion_split'];
+  const poolSides = ['right', 'front', 'left'];
+  const roofStyles = ['flat_cantilever', 'pergola_overhang', 'stepped_crown'];
+
+  const wingLayout = wingLayouts[variantSeed % wingLayouts.length];
+  const poolSide = envType === 'ocean' ? 'front' : poolSides[(variantSeed >> 2) % poolSides.length];
+  const roofStyle = archetype === 'house' || archetype === 'heritage' ? 'pitched_gable' : roofStyles[(variantSeed >> 3) % roofStyles.length];
+
+  const basePal = ARCHITECTURAL_PALETTES[paletteIdx];
+  const palette = {
+    ...basePal,
+    groundHex,
+    waterHex
+  };
+
+  // Proportional Scale Factor derived from Built-up Area
   const refSqft = builtUpSqft > 0 ? builtUpSqft : landSqft || 2400;
   const rawScale = Math.sqrt(refSqft / 3200);
   const footprintScale = Number(Math.min(1.42, Math.max(0.72, rawScale)).toFixed(2));
 
-  // 3. Dynamically compute scaled room dimensions matching bedrooms, bathrooms, area & template
-  const areaRatio = Math.max(0.58, Math.min(2.1, refSqft / 2400));
+  const areaRatio = Math.max(0.58, Math.min(2.2, refSqft / 2400));
   const lin = Math.sqrt(areaRatio);
   const s = (ft) => Math.max(5, Math.round(ft * lin));
 
@@ -188,8 +308,8 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
   let floorLayouts = [];
 
   if (blueprintTemplate === 'plot') {
-    const plotW = Math.max(30, Math.round(Math.sqrt(landSqft * 0.67)));
-    const plotD = Math.max(40, Math.round(landSqft / plotW));
+    const plotW = Math.max(30, Math.round(Math.sqrt((landSqft || 2400) * 0.67)));
+    const plotD = Math.max(40, Math.round((landSqft || 2400) / plotW));
     rooms = [
       { name: 'Demarcated Buildable Envelope', ...fmtDims(plotW - 8, plotD - 10), floor: 'Ground Grade', type: 'Buildable Zone' },
       { name: 'Front Road Setback Buffer', ...fmtDims(plotW, 6), floor: 'Front Edge', type: 'Setback' },
@@ -204,10 +324,10 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
       }
     ];
   } else if (blueprintTemplate === 'commercial_floor') {
-    const wBoard = s(26), dBoard = s(16);
-    const wOpen = s(36), dOpen = s(24);
-    const wRec = s(20), dRec = s(14);
-    const wConf = s(16), dConf = s(12);
+    const wBoard = s(24), dBoard = s(16);
+    const wOpen = s(36), dOpen = s(22);
+    const wRec = s(18), dRec = s(14);
+    const wConf = s(15), dConf = s(12);
     const wServ = s(12), dServ = s(10);
     rooms = [
       { name: 'Open Workstation Bay (48 Seats)', ...fmtDims(wOpen, dOpen), floor: 'Executive Level', type: 'Workspace' },
@@ -222,11 +342,10 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
         floor_label: 'Floor 1 – Executive Corporate Plate',
         carpet_sqft: carpetSqft,
         built_up_sqft: builtUpSqft,
-        features: ['16-Seat Boardroom', '48 Workstation Pods', 'Lift Lobby Core', 'IT Server Room']
+        features: ['16-Seat Boardroom', 'Workstation Pods', 'Lift Lobby Core', 'IT Server Room']
       }
     ];
   } else {
-    // Residential homes, apartments, villas, heritage estates
     const livingRoom = {
       name: archetype === 'heritage' ? 'Grand Reception & Ballroom' : archetype === 'penthouse' ? 'Double-Height Sky Living Salon' : 'Living & Dining Room',
       ...fmtDims(s(19), s(14)),
@@ -234,7 +353,7 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
       type: 'Living Space'
     };
     const kitchenRoom = {
-      name: builtUpSqft > 5000 ? 'Show Kitchen & Wet Culinary Prep' : 'Modular Kitchen',
+      name: builtUpSqft > 5000 ? 'Show Kitchen & Culinary Prep' : 'Modular Kitchen',
       ...fmtDims(s(12), s(10)),
       floor: 'Floor 1',
       type: 'Kitchen'
@@ -276,7 +395,7 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
 
     if (hasPool) {
       rooms.push({
-        name: archetype === 'penthouse' ? 'Cantilevered Sky Plunge Pool Deck' : 'Infinity Swimming Pool & Teak Deck',
+        name: archetype === 'penthouse' ? 'Cantilevered Sky Plunge Pool Deck' : 'Infinity Pool & Outdoor Lounge',
         ...fmtDims(s(18), s(9)),
         floor: 'Terrace / Deck',
         type: 'Pool & Deck'
@@ -296,10 +415,10 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
       let label = `Floor ${fl}`;
       let features = [];
       if (fl === 1) {
-        label = floors === 1 ? `Single Level – All ${bedrooms} BHK & Living` : 'Ground Floor – Living, Kitchen & Arrival';
+        label = floors === 1 ? `Single Level – ${bedrooms} BHK & Living` : 'Ground Floor – Living, Kitchen & Arrival';
         features = [foyerRoom.name, livingRoom.name, kitchenRoom.name, hasPool ? 'Pool Deck' : hasGarage ? 'Garage Portico' : 'Balcony'];
       } else if (fl === 2) {
-        label = archetype === 'penthouse' ? 'Floor 2 – Mezzanine Master & Sky Suites' : 'First Floor – Private Bedrooms & Balcony';
+        label = archetype === 'penthouse' ? 'Floor 2 – Mezzanine Master & Sky Suites' : 'First Floor – Bedrooms & Balcony';
         features = ['Family Lounge', 'Master Suite', `${Math.max(1, bedrooms - 1)} Bedrooms`, 'View Balcony'];
       } else {
         label = 'Floor 3 – Top Pavilion & Open Terrace';
@@ -327,6 +446,10 @@ export function getPropertyArchitecturalProfile(property = {}, transparency = {}
     roadLabel,
     blueprintTemplate,
     palette,
+    variantSeed,
+    wingLayout,
+    poolSide,
+    roofStyle,
     footprintScale,
     builtUpSqft,
     landSqft,

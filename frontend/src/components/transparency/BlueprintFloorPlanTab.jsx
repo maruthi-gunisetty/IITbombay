@@ -150,6 +150,21 @@ export default function BlueprintFloorPlanTab({ property, transparency, transpar
         </g>
       );
     }
+    if (env === 'desert_courtyard') {
+      return (
+        <g stroke="rgba(255,255,255,0.45)" fill="none" strokeWidth="1.2">
+          <rect x="290" y="505" width="240" height="44" fill="rgba(255,255,255,0.06)" />
+          {[330, 380, 440, 490].map((ax, i) => (
+            <path key={i} d={`M ${ax - 16} 548 Q ${ax} 522 ${ax + 16} 548`} />
+          ))}
+          <circle cx="110" cy="526" r="16" strokeDasharray="3 3" />
+          <circle cx="710" cy="526" r="16" strokeDasharray="3 3" />
+          <text x="410" y="570" fill="#FFFFFF" stroke="none" fontSize="10.5" fontWeight="600" textAnchor="middle" letterSpacing="1.4">
+            SANDSTONE HAVELI ARCHES, LOTUS POOL &amp; DESERT PALM COURT
+          </text>
+        </g>
+      );
+    }
     if (env === 'heritage_park') {
       return (
         <g stroke="rgba(255,255,255,0.45)" fill="none" strokeWidth="1.2">
@@ -178,15 +193,18 @@ export default function BlueprintFloorPlanTab({ property, transparency, transpar
   const renderResidentialBlueprint = () => {
     const template = profile.blueprintTemplate;
     const isUpperFloor = activeFloor > 0;
+    const flipWings = profile.wingLayout === 'L_wing_right' || profile.variantSeed % 2 === 1;
     const hasLeftWingGarage = profile.hasGarage && !isUpperFloor && template !== 'urban_apartment' && template !== 'sky_duplex';
-    const hasRightWingPool = profile.hasPool && (template === 'golf_villa' || template === 'seafront_villa' || template === 'courtyard_villa' || template === 'hilltop_villa') && !isUpperFloor;
+    const hasPoolWing = profile.hasPool && (template === 'golf_villa' || template === 'seafront_villa' || template === 'courtyard_villa' || template === 'hilltop_villa') && !isUpperFloor;
+    const poolOnLeft = hasPoolWing && flipWings && !hasLeftWingGarage;
     const isCompact = template === 'compact_home';
     const isSkyDuplex = template === 'sky_duplex';
     const isApartment = template === 'urban_apartment';
     const isHeritage = template === 'heritage_estate';
+    const extraBedroomsCount = Math.max(0, profile.bedrooms - 2);
 
     const livingLabel = isHeritage
-      ? 'Grand Hall'
+      ? 'Grand Reception Hall'
       : isSkyDuplex && isUpperFloor
       ? 'Mezzanine Lounge'
       : isUpperFloor
@@ -194,18 +212,16 @@ export default function BlueprintFloorPlanTab({ property, transparency, transpar
       : 'Living Area';
 
     const bedTopRightLabel = isUpperFloor
-      ? `Bedroom ${Math.min(3, Math.max(2, profile.bedrooms))}`
-      : template === 'compact_home'
-      ? 'Bedroom 2'
+      ? `Bedroom ${Math.min(profile.bedrooms, 3)}`
+      : isCompact || extraBedroomsCount >= 2
+      ? 'Bedroom 2 / Study'
       : 'Kitchen';
 
     const bedBottomRightLabel = isUpperFloor
       ? 'Master Suite'
-      : template === 'compact_home'
-      ? 'Master Bed'
       : profile.bedrooms >= 4
-      ? 'Master / Bed 1'
-      : 'Bedroom';
+      ? `Master Suite (${profile.bedrooms} BHK)`
+      : 'Master Bedroom';
 
     return (
       <svg viewBox="0 0 820 590" className="w-full h-auto rounded-xl shadow-2xl border border-white/25 select-none">
@@ -308,24 +324,23 @@ export default function BlueprintFloorPlanTab({ property, transparency, transpar
           </g>
         )}
 
-        {hasRightWingPool && (
+        {hasPoolWing && (
           <g onClick={() => setSelectedRoomKey('outdoor')} className="cursor-pointer">
-            <rect x="656" y="180" width="128" height="298" fill={roomFill('outdoor')} stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="6 4" />
-            <rect x="674" y="206" width="90" height="218" fill="rgba(255,255,255,0.09)" stroke="#FFFFFF" strokeWidth="1.6" />
+            <rect x={poolOnLeft ? 66 : 656} y="180" width="118" height="298" fill={roomFill('outdoor')} stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="6 4" />
+            <rect x={poolOnLeft ? 80 : 670} y="206" width="90" height="218" fill="rgba(255,255,255,0.09)" stroke="#FFFFFF" strokeWidth="1.6" />
             {[240, 280, 320, 360].map((wy) => (
-              <path key={wy} d={`M 684 ${wy} Q 719 ${wy - 10} 754 ${wy}`} stroke="#FFFFFF" strokeWidth="1" fill="none" />
+              <path key={wy} d={`M ${poolOnLeft ? 90 : 680} ${wy} Q ${poolOnLeft ? 125 : 715} ${wy - 10} ${poolOnLeft ? 160 : 750} ${wy}`} stroke="#FFFFFF" strokeWidth="1" fill="none" />
             ))}
-            {/* Sun Loungers */}
-            <rect x="684" y="438" width="26" height="26" stroke="#FFFFFF" strokeWidth="1.2" fill="none" />
-            <rect x="726" y="438" width="26" height="26" stroke="#FFFFFF" strokeWidth="1.2" fill="none" />
-            <text x="720" y="196" fill="#FFFFFF" fontSize="11.5" fontWeight="600" textAnchor="middle">
-              Infinity Pool Deck
+            <rect x={poolOnLeft ? 90 : 680} y="438" width="26" height="26" stroke="#FFFFFF" strokeWidth="1.2" fill="none" />
+            <rect x={poolOnLeft ? 132 : 722} y="438" width="26" height="26" stroke="#FFFFFF" strokeWidth="1.2" fill="none" />
+            <text x={poolOnLeft ? 125 : 715} y="196" fill="#FFFFFF" fontSize="11.5" fontWeight="600" textAnchor="middle">
+              {profile.poolSide === 'front' ? 'Seafront Pool' : 'Infinity Pool'}
             </text>
           </g>
         )}
 
-        {/* CORE RESIDENCE FOOTPRINT (Shifted cleanly depending on right-wing pool) */}
-        <g transform={hasRightWingPool ? 'translate(-44, 0)' : 'translate(0, 0)'}>
+        {/* CORE RESIDENCE FOOTPRINT (Shifted dynamically without overlapping garage or pool wing) */}
+        <g transform={hasPoolWing ? (poolOnLeft ? 'translate(54, 0)' : 'translate(-44, 0)') : 'translate(0, 0)'}>
           {/* Interactive Zones */}
           <rect x="260" y="166" width="152" height="148" fill={roomFill('bathroom')} onClick={() => setSelectedRoomKey('bathroom')} className="cursor-pointer" />
           <rect x="412" y="166" width="118" height="148" fill={roomFill('hall')} onClick={() => setSelectedRoomKey('hall')} className="cursor-pointer" />

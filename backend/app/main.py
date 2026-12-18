@@ -327,6 +327,19 @@ def seed_initial_data():
             link="/dashboard"
         )
 
+    # Ensure 50 sector-diverse properties exist across the portfolio
+    try:
+        from backend.app.database.seed_properties import seed_sector_properties
+        users_after = repo.list_users()
+        default_owner_id = users_after[0]["id"] if users_after else 1
+        for u in users_after:
+            if u.get("account_type") == "Customer":
+                default_owner_id = u["id"]
+                break
+        seed_sector_properties(owner_id=default_owner_id)
+    except Exception as seed_err:
+        print(f"Sector properties seed notice: {seed_err}")
+
 seed_initial_data()
 
 # Mount pre-built frontend distribution
