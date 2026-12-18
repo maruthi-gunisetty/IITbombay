@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import Dict, Any
 
 from backend.app.core.config import settings
-from backend.app.database.db import init_db
+from backend.app.database.db import init_db, is_postgres_mode
 from backend.app.database.repo import repo
 from backend.app.security.crypto import hash_password
 from backend.app.api import (
@@ -51,12 +51,19 @@ app.include_router(transparency.router, prefix=settings.API_V1_STR)
 
 @app.get("/api/health")
 def health_check():
+    db_mode = "supabase_postgresql" if is_postgres_mode() else "sqlite_with_supabase_cloud"
     return {
         "status": "healthy",
         "service": settings.PROJECT_NAME,
         "tagline": settings.TAGLINE,
         "version": "3.1.0",
-        "database": "sqlite_operational"
+        "database": db_mode,
+        "supabase": {
+            "project_ref": settings.SUPABASE_PROJECT_REF,
+            "url": settings.SUPABASE_URL,
+            "connected": bool(settings.SUPABASE_URL and settings.SUPABASE_PUBLISHABLE_KEY),
+            "postgres_primary": is_postgres_mode()
+        }
     }
 
 @app.get("/api/dashboard/overview")

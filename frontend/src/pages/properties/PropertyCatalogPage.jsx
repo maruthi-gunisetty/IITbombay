@@ -4,6 +4,7 @@ import { Compass } from 'lucide-react';
 import HavenNavbar from '../../components/haven/HavenNavbar';
 import HavenFooter from '../../components/haven/HavenFooter';
 import { propertiesAPI } from '../../services/api';
+import { supabase, isSupabaseConfigured } from '../../services/supabaseClient';
 import PropertyImage from '../../components/common/PropertyImage';
 import Property3DViewerModal from '../../components/properties/Property3DViewerModal';
 
@@ -28,7 +29,7 @@ export default function PropertyCatalogPage() {
   const [inquiryNotes, setInquiryNotes] = useState('');
   const [inquirySent, setInquirySent] = useState(false);
 
-  // Fetch properties from backend
+  // Fetch properties from backend (with live Supabase fallback)
   const fetchProperties = async () => {
     setLoading(true);
     setError('');
@@ -36,6 +37,24 @@ export default function PropertyCatalogPage() {
       const res = await propertiesAPI.list();
       setProperties(res.data || []);
     } catch (err) {
+      if (isSupabaseConfigured && supabase) {
+        try {
+          const { data, error: sbErr } = await supabase
+            .from('properties')
+            .select('*')
+            .order('id', { ascending: false });
+          if (!sbErr && data && data.length > 0) {
+            const normalized = data.map((p) => ({
+              ...p,
+              amenities: typeof p.amenities === 'string' ? (() => { try { return JSON.parse(p.amenities); } catch { return []; } })() : (p.amenities || [])
+            }));
+            setProperties(normalized);
+            return;
+          }
+        } catch (sbCatch) {
+          console.error('Supabase fallback error:', sbCatch);
+        }
+      }
       console.error('Failed to load properties:', err);
       setError('Unable to reach property service. Showing verified local catalog.');
     } finally {
