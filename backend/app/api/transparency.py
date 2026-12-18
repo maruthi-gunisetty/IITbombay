@@ -139,6 +139,23 @@ async def upload_property_document(
         "document": created
     }
 
+@router.get("/{property_id}/land-forecast")
+def get_property_land_forecast(
+    property_id: int,
+    current_user: Optional[Dict[str, Any]] = Depends(get_current_user_optional)
+):
+    """Returns current land cost breakdown and provisional 10-year projected value for a property."""
+    prop = repo.get_property(property_id)
+    if not prop:
+        raise HTTPException(status_code=404, detail="Property not found")
+    transparency = transparency_service.get_or_generate_transparency(property_id)
+    forecast = ai_service.compute_land_and_10yr_projection(prop, transparency)
+    return {
+        **forecast,
+        "mortgage_status": transparency.get("mortgage_details", {}).get("mortgage_status"),
+        "rera_status": transparency.get("rera_details", {}).get("registration_status")
+    }
+
 @router.post("/{property_id}/ask-ai")
 async def ask_vestora_ai(
     property_id: int,
@@ -147,36 +164,17 @@ async def ask_vestora_ai(
 ):
     """
     Contextual 'Ask VESTORA AI' assistant grounded in the property's real legal,
-    area, UDS, RERA, and mortgage data. Uses the user's Personal BYOK AI API key
-    when configured, or falls back to the VESTORA grounded legal intelligence engine.
+    area, UDS, RERA, mortgage, current land cost, and 10-year forecast data.
+    Uses the user's Personal BYOK AI API key when configured.
     """
     prop = repo.get_property(property_id)
     if not prop:
         raise HTTPException(status_code=404, detail="Property not found")
 
-    transparency = transparency_service.get_or_generate_transparency(property_id)
-    uds_info = transparency.get("uds_details", {})
-    rera_info = transparency.get("rera_details", {})
-    mortgage_info = transparency.get("mortgage_details", {})
-    risk_info = transparency.get("risk_report", {})
+    all_props = repo.list_properties()
+    dossier_context = ai_service.build_property_ai_context(prop, all_props)
 
-    # Check if an authenticated user has a personal AI key enabled (or platform key is configured)
     if current_user:
-        dossier_context = {
-            "Property Name": prop.get("name"),
-            "Location": f"{prop.get('locality', '')}, {prop.get('city', '')}",
-            "Property Classification": transparency.get("property_classification"),
-            "Estimated Valuation": f"INR {prop.get('estimated_value', 0):,.2f}",
-            "Carpet Area": f"{transparency.get('carpet_area_sqft', 0):,.0f} sq.ft ({transparency.get('carpet_area_sqm', 0)} sq.m)",
-            "Built-up Area": f"{transparency.get('built_up_area_sqft', 0):,.0f} sq.ft",
-            "Super Built-up Area": f"{transparency.get('super_built_up_area_sqft', 0):,.0f} sq.ft",
-            "Usable Area Ratio": f"{transparency.get('usable_percentage', 0)}% (Loading: {transparency.get('loading_percentage', 0)}%)",
-            "UDS Land Ownership": f"{uds_info.get('uds_sqft', 0):,.2f} sq.ft ({uds_info.get('uds_sqyards', 0):,.2f} sq.yd) out of {uds_info.get('total_project_land_area_sqft', 0):,.0f} sq.ft across {uds_info.get('total_flats_in_project', 0)} flats",
-            "RERA Status": f"{rera_info.get('registration_status')} | Reg No: {rera_info.get('registration_number')} | Authority: {rera_info.get('authority')}",
-            "Mortgage & Encumbrance Status": f"{mortgage_info.get('mortgage_status')} | Bank: {mortgage_info.get('lending_bank_name', 'None')} | CERSAI: {mortgage_info.get('cersai_id', 'None')} | NOC: {mortgage_info.get('noc_status', 'N/A')} | Release Deed: {mortgage_info.get('release_deed_status', 'N/A')}",
-            "Blueprint Availability": transparency.get("blueprint_source", "Verification Pending"),
-            "Buyer Protection Risk Classification": f"{risk_info.get('overall_risk_classification')} (Score: {risk_info.get('overall_score', 0)}/100)"
-        }
         ai_res = await ai_service.chat_completion(
             user_id=current_user["id"],
             prompt=req.query,
@@ -191,7 +189,14 @@ async def ask_vestora_ai(
                 "model": ai_res["model"]
             }
 
-    answer = transparency_service.answer_property_query(property_id, req.query)
+    # Check if query is specifically about land cost now, 10-year value, greeting, buying, selling, or off-topic
+    q_low = (req.query or "").strip().lower()
+    specific_legal_terms = ("uds", "rera", "mortgage", "encumbrance", "cersai", "blueprint", "carpet", "super built", "documents", "risk")
+    if not any(t in q_low for t in specific_legal_terms):
+        answer = ai_service._fallback_rule_engine(req.query, dossier_context)
+    else:
+        answer = transparency_service.answer_property_query(property_id, req.query)
+
     return {
         "property_id": property_id,
         "query": req.query,

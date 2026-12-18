@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Sparkles,
@@ -16,25 +16,34 @@ import {
 import { transparencyAPI } from '../../services/api';
 
 const PROMPT_SHORTCUTS = [
+  'What is the current land cost now and approx value after 10 years?',
+  'Does this house have an active mortgage or bank loan?',
   'Is this property RERA approved?',
-  'Does this property have an active mortgage or bank loan?',
-  'What is the difference between the carpet area and super built-up area?',
   'What is my Undivided Share of Land (UDS) for this flat?',
+  'What legal risks should I know before buying this house?',
+  'What is the difference between the carpet area and super built-up area?',
   'Is the architectural blueprint available and legally approved?',
-  'What legal risks should I know before buying this property?',
-  'What documents are still missing or unverified?',
-  'What should I verify with the builder or seller before paying an advance?'
+  'What should I verify with the builder or seller before buying?'
 ];
 
 export default function AskVestoraAIModal({ isOpen, onClose, property, transparencyData }) {
   const [messages, setMessages] = useState([
     {
       sender: 'assistant',
-      text: `Welcome. I am VESTORA AI Property Due Diligence Assistant. I analyze verified legal disclosures, RERA filings, CERSAI bank charges, and area calculations for "${property?.name || 'this property'}". What would you like to verify?`
+      text: `Welcome to Gruha Anwesh & VESTORA House AI. I analyze current land cost, 10-year value projections, buying/selling metrics, RERA filings, and CERSAI mortgage records for "${property?.name || 'this house'}". What would you like to check?`
     }
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [landForecast, setLandForecast] = useState(null);
+
+  useEffect(() => {
+    if (isOpen && property?.id) {
+      transparencyAPI.getLandForecast(property.id)
+        .then(res => setLandForecast(res.data))
+        .catch(() => {});
+    }
+  }, [isOpen, property?.id]);
 
   if (!isOpen) return null;
 
@@ -125,6 +134,24 @@ export default function AskVestoraAIModal({ isOpen, onClose, property, transpare
             </button>
           </div>
         </div>
+
+        {/* Live Land Cost Now & 10-Year Projection Bar */}
+        {landForecast && (
+          <div className="px-6 py-2.5 bg-[#0d1119] border-b border-[#1f2635] grid grid-cols-3 gap-3 text-[11px]">
+            <div className="bg-[#141925] px-3 py-2 rounded-xl border border-[#232b38]">
+              <span className="text-[10px] text-gray-400 uppercase block">Total Price Now</span>
+              <span className="font-bold text-white">{landForecast.current_total_formatted}</span>
+            </div>
+            <div className="bg-[#141925] px-3 py-2 rounded-xl border border-[#232b38]">
+              <span className="text-[10px] text-gray-400 uppercase block">Current Land Cost Now</span>
+              <span className="font-bold text-sky-400">{landForecast.current_land_formatted}</span>
+            </div>
+            <div className="bg-[#141925] px-3 py-2 rounded-xl border border-emerald-500/30">
+              <span className="text-[10px] text-emerald-300 uppercase block">Approx. 10-Year Value</span>
+              <span className="font-bold text-emerald-400">{landForecast.projected_10yr_total_formatted}</span>
+            </div>
+          </div>
+        )}
 
         {/* Prompt Shortcut Chips */}
         <div className="px-6 py-3 bg-[#11141c] border-b border-[#1f2635] overflow-x-auto">

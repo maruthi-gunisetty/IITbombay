@@ -58,6 +58,7 @@ export const transparencyAPI = {
   uploadDocument: (propertyId, formData) => api.post(`/properties/${propertyId}/documents/upload`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
   }),
+  getLandForecast: (propertyId) => api.get(`/properties/${propertyId}/land-forecast`),
   askAI: (propertyId, query) => api.post(`/properties/${propertyId}/ask-ai`, { query })
 };
 

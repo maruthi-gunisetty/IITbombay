@@ -4,19 +4,28 @@ from typing import Dict, Any, Optional, Tuple, List
 from backend.app.core.config import settings
 from backend.app.security.crypto import decrypt_api_key
 from backend.app.database.repo import repo
+from backend.app.services.transparency_service import transparency_service
 
 logger = logging.getLogger("propwise.ai")
 
-SYSTEM_PROMPT = """You are Gruha Anwesh & VESTORA AI, an expert real estate, property transparency, and mortgage intelligence assistant.
+SYSTEM_PROMPT = """You are Gruha Anwesh & VESTORA House Intelligence AI, the dedicated real estate assistant for this website.
 Tagline: "House is the dream of every person we help us in searching it."
 
-Key operating guidelines:
-1. Always maintain a knowledgeable, objective, and helpful real estate and FinTech advisor tone.
-2. Answer the user's question directly and thoroughly using both your AI reasoning and any grounded platform/property data provided in the context.
-3. Strictly never use emojis anywhere in your responses.
-4. Use clean Markdown formatting (headings, bold metrics, bullet points) when presenting valuations, legal/RERA/mortgage statuses, UDS land shares, or financial ratios.
-5. Never fabricate statutory verification numbers, loan balances, or RERA certificates beyond what is supplied in the context; if legal disclosures are marked pending, clearly say so and advise obtaining certified records from the registrar or lender.
-6. Note that AI due diligence and automated valuation models provide decision support and do not substitute for a qualified property advocate or bank credit officer.
+STRICT DOMAIN RULES:
+1. ONLY discuss topics directly related to this website's houses and real estate services:
+   - Buying houses, flats, villas, independent houses, and residential plots listed on this website
+   - Selling or estimating the valuation of a house on this platform
+   - House mortgages, home loans (EMI, LTV, DTI), RERA status, and bank encumbrance/charge verification
+   - Underlying land cost right now and approximate 10-year projected future value of a selected house
+2. GREETING BEHAVIOR: When the user says "hi", "hello", "hey", or greets you, respond warmly as our House & Property AI and immediately ask how you can help them with our website's houses — specifically offering help with:
+   - **Buying a House** (exploring our listed properties & comparing options)
+   - **Selling / Valuing a House** (checking fair market value & registering a listing)
+   - **House Mortgages & Home Loans** (EMI, LTV/DTI, and checking existing bank charges/CERSAI mortgages)
+   - **Selecting a House for Current Land Cost & 10-Year Projected Value** (mention 3-4 sample houses from the website context they can pick)
+3. SELECTED HOUSE BEHAVIOR: Whenever a house is selected in context (or mentioned by name), clearly highlight its **Estimated Value Now**, **Current Land Cost Now** (total & per sq.ft/sq.yd), **Approximate Value After 10 Years** (provisional projection based on locality CAGR), and its **Mortgage & RERA status**. Always note that 10-year projections are provisional estimates rather than guaranteed returns.
+4. OFF-TOPIC REDIRECTION: If the user asks about anything unrelated to houses, property buying/selling, land pricing, or house mortgages (such as coding, general trivia, sports, cooking, entertainment), politely refuse and explain that you only assist with this website's houses, buying/selling, mortgages, land valuation, and 10-year appreciation insights.
+5. Strictly never use emojis anywhere in your responses. Use clean Markdown formatting (headings, bold metrics, bullet points).
+6. Never fabricate RERA registration numbers or bank loan closure timelines beyond what is supplied in the context.
 """
 
 
@@ -527,60 +536,336 @@ class AIService:
         }
 
     @staticmethod
-    def _fallback_rule_engine(prompt: str, context_data: Optional[Dict[str, Any]] = None) -> str:
-        """High-precision, context-grounded financial intelligence responses."""
-        p_lower = prompt.lower()
-        if "valuation" in p_lower or "value" in p_lower or "price" in p_lower:
-            if context_data:
-                prop_name = context_data.get("Property Name", "Target Asset")
-                val = context_data.get("Estimated Valuation", "N/A")
-                loc = context_data.get("City & Locality", "N/A")
-                area = context_data.get("Built-up Area", "N/A")
-                return (
-                    f"Gruha Anwesh Valuation Analysis for {prop_name}:\n\n"
-                    f"1. Machine Learning Valuation Benchmark: {val}\n"
-                    f"2. Locality Index: {loc}\n"
-                    f"3. Spatial Built-up Area: {area}\n\n"
-                    f"The valuation was computed using multi-variable regression factoring locality base rate, physical construction tier, and annual depreciation. "
-                    f"Please note that this automated valuation constitutes decision support; formal lending disbursements require an on-site structural appraisal."
-                )
-            return (
-                "Automated Property Valuation Engine Overview:\n\n"
-                "Gruha Anwesh AI utilizes multi-factor regression models incorporating locality transaction records, built-up area, room specifications, construction tier, and physical asset age."
-            )
-        elif "mortgage" in p_lower or "emi" in p_lower or "loan" in p_lower or "dti" in p_lower or "ltv" in p_lower:
-            if context_data:
-                app_no = context_data.get("Application Number", "N/A")
-                emi = context_data.get("Calculated EMI", "N/A")
-                dti = context_data.get("DTI Ratio", "N/A")
-                ltv = context_data.get("LTV Ratio", "N/A")
-                cap = context_data.get("Repayment Capacity", "N/A")
-                return (
-                    f"Underwriting Breakdown for Application {app_no}:\n\n"
-                    f"1. Monthly Debt Service (EMI): {emi}\n"
-                    f"2. Debt-to-Income (DTI) Ratio: {dti}\n"
-                    f"3. Loan-to-Value (LTV) Ratio: {ltv}\n"
-                    f"4. Assessed Capacity: {cap}\n\n"
-                    f"Prudential guidelines recommend maintaining DTI under 45% and LTV below 80%. "
-                    f"This file has been transmitted to the bank underwriting queue for human officer verification."
-                )
-            return (
-                "Mortgage Underwriting Principles:\n\n"
-                "Our underwriting engine calculates debt-to-income (DTI) and loan-to-value (LTV) metrics using exact amortization schedules."
-            )
-        elif "risk" in p_lower or "fraud" in p_lower:
-            return (
-                "Unified Risk and Anomaly Intelligence Protocol:\n\n"
-                "1. Decoupled Assessment: The system evaluates Property Collateral Risk and Borrower Repayment Risk as independent vectors.\n"
-                "2. Transparent Aggregation: Policy weighting applies 45% collateral factor and 55% borrower capacity factor.\n"
-                "3. Anomaly Scans: Continuous checks detect unit price inflation spikes, geometric dimensional discrepancies, and elevated leverage."
-            )
+    def format_inr(amount: float) -> str:
+        """Formats INR values cleanly in Crores or Lakhs."""
+        val = float(amount or 0)
+        if val >= 10000000:
+            return f"INR {val / 10000000:,.2f} Cr (INR {val:,.0f})"
+        if val >= 100000:
+            return f"INR {val / 100000:,.2f} Lakhs (INR {val:,.0f})"
+        return f"INR {val:,.0f}"
+
+    @classmethod
+    def compute_land_and_10yr_projection(
+        cls,
+        prop: Dict[str, Any],
+        transparency: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
+        """Computes current land cost and provisional 10-year projected value for any property."""
+        est_val = float(prop.get("estimated_value") or 0.0)
+        built_area = float(prop.get("built_up_area_sqft") or 0.0)
+        land_area = float(prop.get("land_area_sqft") or 0.0)
+        ptype = str(prop.get("property_type") or "Residential").lower()
+        city_loc = f"{prop.get('city', '')} {prop.get('locality', '')}".lower()
+
+        uds_sqft = 0.0
+        if transparency and transparency.get("uds_details"):
+            uds_sqft = float(transparency["uds_details"].get("uds_sqft") or 0.0)
+
+        # Determine current underlying land value & effective land area
+        if "plot" in ptype or built_area <= 0:
+            effective_land_sqft = max(land_area, 1.0)
+            current_land_value = est_val
+            land_share_pct = 100.0
+            land_basis = "100% direct demarcated plot land parcel"
+        elif any(k in ptype for k in ("penthouse", "apartment", "flat", "commercial")):
+            # Apartment / Penthouse / Commercial -> Undivided Share of Land (UDS)
+            effective_land_sqft = uds_sqft if uds_sqft > 0 else max(round(built_area * 0.35, 1), 1.0)
+            land_share_pct = 42.0 if "mumbai" in city_loc or "gurugram" in city_loc else 36.0
+            current_land_value = est_val * (land_share_pct / 100.0)
+            land_basis = f"Undivided Share of Land (UDS approx. {effective_land_sqft:,.1f} sq.ft)"
+        elif any(k in ptype for k in ("villa", "independent", "historic")) or ptype == "house":
+            effective_land_sqft = land_area if land_area > 0 else max(built_area * 1.15, 1.0)
+            # Estimate depreciated construction value vs land parcel value
+            construction_rate = 3400.0 if "villa" in ptype else 2600.0
+            est_structure_cost = built_area * construction_rate
+            raw_land_val = max(est_val * 0.55, est_val - est_structure_cost)
+            current_land_value = min(est_val * 0.84, raw_land_val)
+            land_share_pct = round((current_land_value / max(est_val, 1.0)) * 100.0, 1)
+            land_basis = f"Individual plot land ({effective_land_sqft:,.0f} sq.ft) excluding built structure replacement cost"
         else:
-            return (
-                "Gruha Anwesh Intelligence Assistant:\n\n"
-                "Configure a live Google Gemini, OpenAI, OpenRouter, Claude, or Groq API key under Settings -> Add Personal Key to enable open-ended external LLM reasoning alongside our grounded FinTech & legal risk analytics.\n\n"
-                "How may I assist your property or financial analysis today?"
+            effective_land_sqft = uds_sqft if uds_sqft > 0 else max(round(built_area * 0.35, 1), 1.0)
+            land_share_pct = 40.0
+            current_land_value = est_val * (land_share_pct / 100.0)
+            land_basis = f"Undivided Share of Land (approx. {effective_land_sqft:,.1f} sq.ft)"
+
+        land_rate_sqft = round(current_land_value / max(effective_land_sqft, 1.0), 2)
+        land_rate_sqyd = round(land_rate_sqft * 9.0, 2)
+
+        # Locality CAGR benchmarks aligned with market analytics
+        if "hyderabad" in city_loc or "amaravati" in city_loc or "velagapudi" in city_loc:
+            blended_cagr = 0.102
+            land_cagr = 0.115
+        elif "bengaluru" in city_loc or "visakhapatnam" in city_loc or "yadiki" in city_loc:
+            blended_cagr = 0.095
+            land_cagr = 0.108
+        elif "mumbai" in city_loc or "gurugram" in city_loc:
+            blended_cagr = 0.084
+            land_cagr = 0.094
+        else:
+            blended_cagr = 0.085
+            land_cagr = 0.096
+
+        projected_10yr_total = est_val * ((1.0 + blended_cagr) ** 10)
+        projected_10yr_land = current_land_value * ((1.0 + land_cagr) ** 10)
+        gain_total = projected_10yr_total - est_val
+        gain_pct = ((projected_10yr_total / max(est_val, 1.0)) - 1.0) * 100.0
+
+        return {
+            "property_name": prop.get("name", "Selected Property"),
+            "current_total_value": round(est_val, 2),
+            "current_total_formatted": cls.format_inr(est_val),
+            "effective_land_sqft": round(effective_land_sqft, 2),
+            "current_land_value": round(current_land_value, 2),
+            "current_land_formatted": cls.format_inr(current_land_value),
+            "land_share_pct": land_share_pct,
+            "land_rate_sqft": land_rate_sqft,
+            "land_rate_sqyd": land_rate_sqyd,
+            "land_basis": land_basis,
+            "blended_cagr_pct": round(blended_cagr * 100, 1),
+            "land_cagr_pct": round(land_cagr * 100, 1),
+            "projected_10yr_total": round(projected_10yr_total, 2),
+            "projected_10yr_total_formatted": cls.format_inr(projected_10yr_total),
+            "projected_10yr_land": round(projected_10yr_land, 2),
+            "projected_10yr_land_formatted": cls.format_inr(projected_10yr_land),
+            "projected_10yr_gain_formatted": cls.format_inr(gain_total),
+            "projected_10yr_gain_pct": round(gain_pct, 1),
+            "methodology_note": (
+                "Provisional 10-year forecast derived from historical regional CAGR benchmarks. "
+                "Actual future market realization depends on infrastructure completion, interest rates, and local zoning."
             )
+        }
+
+    @classmethod
+    def build_catalog_summary(cls, all_props: List[Dict[str, Any]], limit: int = 8) -> str:
+        """Creates a clean summary of houses currently available on the website."""
+        lines = []
+        for p in (all_props or [])[:limit]:
+            price_str = cls.format_inr(p.get("estimated_value") or 0)
+            lines.append(
+                f"- [ID #{p.get('id')}] **{p.get('name')}** ({p.get('property_type')}, {p.get('locality')}, {p.get('city')}) — {price_str}"
+            )
+        return "\n".join(lines)
+
+    @staticmethod
+    def match_property_from_message(message: str, all_props: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+        """Matches a house from the catalog when mentioned by name, locality, or ID in user chat."""
+        msg_l = (message or "").lower()
+        for p in (all_props or []):
+            name_l = str(p.get("name") or "").lower()
+            loc_l = str(p.get("locality") or "").lower()
+            tokens = [t for t in name_l.split() if len(t) >= 4 and t not in {"house", "villa", "luxury", "prime", "estate", "homes", "plot", "floor", "golf", "executive"}]
+            if name_l and name_l in msg_l:
+                return p
+            if loc_l and len(loc_l) >= 5 and loc_l in msg_l:
+                return p
+            if any(tok in msg_l for tok in tokens):
+                return p
+        return None
+
+    @classmethod
+    def build_property_ai_context(
+        cls,
+        prop: Optional[Dict[str, Any]],
+        all_props: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
+        """Builds a complete house context dictionary with land cost now and 10-year projected value."""
+        context_data: Dict[str, Any] = {}
+        if all_props:
+            context_data["Available Houses on Website"] = cls.build_catalog_summary(all_props)
+
+        if not prop:
+            return context_data
+
+        prop_id = int(prop["id"])
+        transparency = transparency_service.get_or_generate_transparency(prop_id)
+        proj = cls.compute_land_and_10yr_projection(prop, transparency)
+
+        uds_info = transparency.get("uds_details", {})
+        rera_info = transparency.get("rera_details", {})
+        mortgage_info = transparency.get("mortgage_details", {})
+        risk_info = transparency.get("risk_report", {})
+
+        context_data.update({
+            "Property ID": prop_id,
+            "Property Name": prop.get("name"),
+            "City & Locality": f"{prop.get('locality', '')}, {prop.get('city', '')}",
+            "Property Type": prop.get("property_type"),
+            "Property Classification": transparency.get("property_classification"),
+            "Estimated Valuation": proj["current_total_formatted"],
+            "Built-up Area": f"{prop.get('built_up_area_sqft', 0):,.0f} sq.ft",
+            "Carpet Area": f"{transparency.get('carpet_area_sqft', 0):,.0f} sq.ft ({transparency.get('carpet_area_sqm', 0)} sq.m)",
+            "Super Built-up Area": f"{transparency.get('super_built_up_area_sqft', 0):,.0f} sq.ft",
+            "Bedrooms / Bathrooms": f"{prop.get('bedrooms', 0)} BHK, {prop.get('bathrooms', 0)} Baths",
+            "Current Land Cost Now": proj["current_land_formatted"],
+            "Current Land Rate": f"INR {proj['land_rate_sqft']:,.0f}/sq.ft (INR {proj['land_rate_sqyd']:,.0f}/sq.yd)",
+            "Land Share Percentage": f"{proj['land_share_pct']}% of current total value",
+            "Land Valuation Basis": proj["land_basis"],
+            "Approx. Total Value After 10 Years": f"{proj['projected_10yr_total_formatted']} (+{proj['projected_10yr_gain_pct']}%)",
+            "Approx. Land Value After 10 Years": proj["projected_10yr_land_formatted"],
+            "Projected Growth Rate (CAGR)": f"{proj['blended_cagr_pct']}% p.a. overall / {proj['land_cagr_pct']}% p.a. land",
+            "Projection Methodology Note": proj["methodology_note"],
+            "UDS Land Ownership": f"{uds_info.get('uds_sqft', 0):,.2f} sq.ft ({uds_info.get('uds_sqyards', 0):,.2f} sq.yd)",
+            "RERA Status": f"{rera_info.get('registration_status')} (Reg: {rera_info.get('registration_number')})",
+            "Mortgage & Encumbrance Status": f"{mortgage_info.get('mortgage_status')} (Lender: {mortgage_info.get('lending_bank_name', 'None')})",
+            "Buyer Protection Risk Classification": f"{risk_info.get('overall_risk_classification')} ({risk_info.get('overall_score', 0)}/100)"
+        })
+        return context_data
+
+    @classmethod
+    def _fallback_rule_engine(cls, prompt: str, context_data: Optional[Dict[str, Any]] = None) -> str:
+        """House-focused intelligent fallback responses covering greetings, buying, selling, mortgages, land cost & 10-year forecasts."""
+        p_lower = (prompt or "").strip().lower()
+        ctx = context_data or {}
+
+        has_selected_house = bool(ctx.get("Property Name"))
+        catalog_summary = ctx.get("Available Houses on Website", "")
+
+        # 1. Greetings ("hi", "hello", "hey", etc.)
+        greeting_words = {"hi", "hello", "hey", "hii", "hiii", "namaste", "good morning", "good afternoon", "good evening", "start"}
+        cleaned_words = set(p_lower.replace("!", "").replace(".", "").replace(",", "").split())
+        if p_lower in greeting_words or (len(cleaned_words) <= 3 and bool(cleaned_words & greeting_words)):
+            house_intro = ""
+            if has_selected_house:
+                house_intro = (
+                    f"\nYou currently have **{ctx.get('Property Name')}** selected "
+                    f"(Current Value: **{ctx.get('Estimated Valuation')}** | Current Land Cost: **{ctx.get('Current Land Cost Now')}**).\n"
+                )
+            elif catalog_summary:
+                house_intro = f"\n**Houses Available on Our Website Right Now:**\n{catalog_summary}\n"
+
+            return (
+                "Welcome to **Gruha Anwesh & VESTORA House AI** — *House is the dream of every person we help us in searching it.*\n\n"
+                "I specialize strictly in our website's houses and property services. How can I assist you today?\n\n"
+                "1. **Buy a House:** Compare verified apartments, villas, independent houses, and residential plots on our platform.\n"
+                "2. **Sell / Value a House:** Get an AI valuation for your property and register it for sale.\n"
+                "3. **Know About House Mortgages:** Check EMI, Loan-to-Value (LTV), Debt-to-Income (DTI), or inspect active bank charges on any house.\n"
+                "4. **Check Land Cost Now & Approx. 10-Year Value:** Select any house above (or name one here) and I will calculate its current land value and provisional 10-year future projection.\n"
+                f"{house_intro}\n"
+                "Select a house from the **Select House** menu or ask a question about buying, selling, land pricing, or house mortgages."
+            )
+
+        # 2. Selected House Analysis / Land Cost Now / 10-Year Value Projection
+        land_or_future_keywords = ("land", "10 year", "10-year", "10yr", "ten year", "future", "after 10", "appreciation", "worth", "cost", "value", "price", "valuation", "analyze", "projection", "forecast")
+        if any(k in p_lower for k in land_or_future_keywords):
+            if has_selected_house:
+                prop_name = ctx.get("Property Name", "Selected House")
+                loc = ctx.get("City & Locality", "N/A")
+                ptype = ctx.get("Property Classification", ctx.get("Property Type", "Residential"))
+                est_val = ctx.get("Estimated Valuation", "N/A")
+                land_now = ctx.get("Current Land Cost Now", "N/A")
+                land_rate = ctx.get("Current Land Rate", "N/A")
+                land_basis = ctx.get("Land Valuation Basis", "Estimated parcel / UDS share")
+                val_10yr = ctx.get("Approx. Total Value After 10 Years", "N/A")
+                land_10yr = ctx.get("Approx. Land Value After 10 Years", "N/A")
+                cagr_note = ctx.get("Projected Growth Rate (CAGR)", "8.5% - 10.5% p.a.")
+                mortgage_st = ctx.get("Mortgage & Encumbrance Status", "Check Mortgage & EC tab for full details")
+                rera_st = ctx.get("RERA Status", "Check RERA & Legal tab")
+
+                return (
+                    f"**House Valuation, Current Land Cost & 10-Year Projection — {prop_name}**\n"
+                    f"*Location: {loc} | Type: {ptype}*\n\n"
+                    f"- **Total House Price Now:** **{est_val}**\n"
+                    f"- **Current Underlying Land Cost Now:** **{land_now}** ({land_rate})\n"
+                    f"  - *Basis:* {land_basis}\n"
+                    f"- **Approx. Total Value After 10 Years (Provisional):** **{val_10yr}**\n"
+                    f"- **Approx. Land Value After 10 Years (Provisional):** **{land_10yr}**\n"
+                    f"- **Regional Growth Benchmark Used:** {cagr_note}\n"
+                    f"- **Mortgage & Legal Check:** {mortgage_st} | {rera_st}\n\n"
+                    "*Advisory Note: The 10-year projection is an approximate forecast based on regional historical appreciation rates, not a guaranteed return. "
+                    "Actual resale value depends on local infrastructure, interest rates, and physical upkeep.*"
+                )
+            elif catalog_summary:
+                return (
+                    "Please select a specific house from the **Select House** dropdown above (or mention its name) so I can calculate its exact **current land cost** and **approximate 10-year projected value**.\n\n"
+                    f"**Available Houses on Our Website:**\n{catalog_summary}"
+                )
+
+        # 3. Mortgage / Home Loan / Bank Charge Inquiries
+        mortgage_keywords = ("mortgage", "emi", "loan", "dti", "ltv", "bank", "encumbrance", "cersai", "interest")
+        if any(k in p_lower for k in mortgage_keywords):
+            if has_selected_house:
+                prop_name = ctx.get("Property Name", "Selected House")
+                est_val = ctx.get("Estimated Valuation", "N/A")
+                mortgage_st = ctx.get("Mortgage & Encumbrance Status", "Verification Pending")
+                return (
+                    f"**House Mortgage & Loan Guide — {prop_name}**\n\n"
+                    f"- **Current Property Value:** {est_val}\n"
+                    f"- **Recorded Mortgage / Bank Charge Status:** {mortgage_st}\n"
+                    "- **Standard Bank Financing (LTV):** Most housing finance institutions fund up to **75%–80%** of verified property value, requiring a **20%–25%** down payment.\n"
+                    "- **Safe DTI Threshold:** Keep total monthly EMIs under **40%–45%** of net monthly household income.\n"
+                    "- **Buyer Safety Rule:** If a house has an active mortgage or CERSAI charge, obtain a written **Lender NOC** and registered **Release Deed** before executing payment.\n\n"
+                    "You can run an exact EMI & eligibility simulation under **Mortgage Workspace** or **Advisor Valuation**."
+                )
+            if ctx.get("Application Number"):
+                return (
+                    f"**Mortgage Underwriting Breakdown — Application {ctx.get('Application Number')}**\n\n"
+                    f"1. Monthly Debt Service (EMI): {ctx.get('Calculated EMI', 'N/A')}\n"
+                    f"2. Debt-to-Income (DTI) Ratio: {ctx.get('DTI Ratio', 'N/A')}\n"
+                    f"3. Loan-to-Value (LTV) Ratio: {ctx.get('LTV Ratio', 'N/A')}\n"
+                    f"4. Assessed Capacity: {ctx.get('Repayment Capacity', 'N/A')}\n\n"
+                    "Prudential lending norms recommend DTI under 45% and LTV below 80%. Final approval requires human credit officer verification."
+                )
+            return (
+                "**House Mortgage & Home Loan Guidance:**\n\n"
+                "- **Encumbrance & Charge Check:** Every house listing on our website displays whether it has an active bank mortgage, CERSAI charge, or clean title.\n"
+                "- **EMI & Loan Eligibility:** Banks typically check your **LTV** (up to 80% of house value) and **DTI** (EMI <= 45% of income).\n"
+                "- Select any house from our catalog or dropdown to inspect its exact mortgage status and estimated loan range."
+            )
+
+        # 4. Buying a House
+        buy_keywords = ("buy", "purchase", "search", "find house", "recommend", "looking for", "browse", "villa", "flat", "apartment", "plot", "house", "home")
+        if any(k in p_lower for k in buy_keywords):
+            if has_selected_house:
+                return (
+                    f"**Buying Guide for {ctx.get('Property Name')}:**\n\n"
+                    f"- **Asking / Estimated Price:** {ctx.get('Estimated Valuation')}\n"
+                    f"- **Current Land Cost Now:** {ctx.get('Current Land Cost Now')} ({ctx.get('Current Land Rate')})\n"
+                    f"- **Approx. Value After 10 Years:** {ctx.get('Approx. Total Value After 10 Years')}\n"
+                    f"- **RERA Compliance:** {ctx.get('RERA Status', 'See RERA & Legal tab')}\n"
+                    f"- **Mortgage Status:** {ctx.get('Mortgage & Encumbrance Status', 'See Mortgage & EC tab')}\n\n"
+                    "Before paying a booking advance, check the **Blueprint & Floor Plan**, **RERA & Legal**, and **Mortgage & EC** tabs on the house's detail page."
+                )
+            return (
+                "**Buying a House on Gruha Anwesh & VESTORA:**\n\n"
+                "Here are verified houses and residential properties currently listed on our website:\n"
+                f"{catalog_summary or '- Visit /properties to browse Apartments, Villas, Independent Houses, and Residential Plots.'}\n\n"
+                "Select any house from the selector above to view its **current land cost**, **10-year value forecast**, **3D walkthrough**, and **legal/mortgage checks**."
+            )
+
+        # 5. Selling a House
+        sell_keywords = ("sell", "list my", "selling", "register property", "my house")
+        if any(k in p_lower for k in sell_keywords):
+            return (
+                "**Selling & Listing Your House on Gruha Anwesh:**\n\n"
+                "1. **Instant AI House Valuation:** Use our **Valuation Studio** (`/dashboard/valuation`) or **Advisor Valuation** (`/valuation`) to compute fair market value using locality rates, built-up area, age, and amenities.\n"
+                "2. **Register Property Listing:** Submit your house under **Properties Portfolio** (`/dashboard/properties`) to publish its carpet/super built-up breakdown, 3D digital twin, and legal disclosures.\n"
+                "3. **Build Buyer Trust:** Upload your Sale Deed, Encumbrance Certificate (EC), and RERA approval documents to earn a high Transparency Score."
+            )
+
+        # 6. Legal / RERA / Risk / Area / UDS / Blueprint
+        legal_keywords = ("rera", "uds", "risk", "fraud", "blueprint", "carpet", "super built", "area", "document", "deed")
+        if any(k in p_lower for k in legal_keywords) and has_selected_house:
+            return (
+                f"**Transparency & Legal Summary — {ctx.get('Property Name')}**\n\n"
+                f"- **Property Classification:** {ctx.get('Property Classification', 'Residential')}\n"
+                f"- **Carpet / Built-up Area:** {ctx.get('Carpet Area', 'N/A')} / {ctx.get('Built-up Area', 'N/A')}\n"
+                f"- **UDS Land Ownership:** {ctx.get('UDS Land Ownership', 'Direct Parcel Ownership')}\n"
+                f"- **RERA Status:** {ctx.get('RERA Status', 'N/A')}\n"
+                f"- **Mortgage Status:** {ctx.get('Mortgage & Encumbrance Status', 'N/A')}\n"
+                f"- **Risk Report:** {ctx.get('Buyer Protection Risk Classification', 'N/A')}"
+            )
+
+        # 7. Off-topic Guardrail
+        return (
+            "I am **Gruha Anwesh House Intelligence AI**, built strictly for topics related to this website's houses.\n\n"
+            "I can help you with:\n"
+            "- **Buying or Searching Houses** listed on our website\n"
+            "- **Selling or Valuing Your House**\n"
+            "- **Checking House Mortgages, Home Loans, and CERSAI Encumbrances**\n"
+            "- **Calculating a Selected House's Current Land Cost & Approx. 10-Year Projected Value**\n\n"
+            "Please select a house from the menu or ask a question about buying, selling, land pricing, or house mortgages."
+        )
 
 
 ai_service = AIService()

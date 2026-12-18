@@ -22,26 +22,25 @@ async def chat_with_assistant(
         conv = repo.create_ai_conversation(current_user["id"], f"Session: {req.message[:30]}")
         conv_id = conv["id"]
 
-    context_data = {}
-    if req.context_type == "valuation" and req.reference_id:
+    all_props = repo.list_properties()
+    selected_prop = None
+
+    if req.reference_id and req.context_type in ("valuation", "property", "general"):
         try:
-            prop = repo.get_property(int(req.reference_id))
-            if prop:
-                context_data = {
-                    "Property Name": prop.get("name"),
-                    "City & Locality": f"{prop.get('locality')}, {prop.get('city')}",
-                    "Estimated Valuation": f"INR {prop.get('estimated_value', 0):,.2f}",
-                    "Built-up Area": f"{prop.get('built_up_area_sqft')} sqft",
-                    "Bedrooms / Bathrooms": f"{prop.get('bedrooms')} BHK, {prop.get('bathrooms')} Baths",
-                    "Quality & Condition": f"{prop.get('construction_quality')}, {prop.get('property_condition')}"
-                }
+            selected_prop = repo.get_property(int(req.reference_id))
         except Exception:
-            pass
-    elif req.context_type == "underwriting" and req.reference_id:
+            selected_prop = None
+
+    if not selected_prop:
+        selected_prop = ai_service.match_property_from_message(req.message, all_props)
+
+    context_data = ai_service.build_property_ai_context(selected_prop, all_props)
+
+    if req.context_type == "underwriting" and req.reference_id:
         try:
             loan = repo.get_loan(int(req.reference_id))
             if loan:
-                context_data = {
+                context_data.update({
                     "Application Number": loan.get("application_number"),
                     "Applicant Name": loan.get("applicant_name"),
                     "Requested Loan": f"INR {loan.get('requested_loan_amount', 0):,.2f}",
@@ -50,7 +49,7 @@ async def chat_with_assistant(
                     "LTV Ratio": f"{loan.get('loan_to_value_ratio')}%",
                     "Repayment Capacity": loan.get("repayment_capacity_rating"),
                     "Status": loan.get("status")
-                }
+                })
         except Exception:
             pass
 
