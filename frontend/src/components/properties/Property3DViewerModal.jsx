@@ -9,12 +9,14 @@ import {
 import {
   detectPropertyArchetype,
   buildPenthouseModel,
+  buildApartmentModel,
   buildVillaModel,
   buildIndependentHouseModel,
   buildPlotModel,
   buildCommercialModel,
   buildHeritageModel
 } from '../../utils/threeArchitectures';
+import { getPropertyArchitecturalProfile } from '../../utils/propertyProfiles';
 
 /**
  * Procedural 3D Architectural Digital Twin & Immersive Walkthrough Viewer
@@ -157,6 +159,8 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
       modelData = buildPlotModel(scene, property);
     } else if (archetype === 'house') {
       modelData = buildIndependentHouseModel(scene, property);
+    } else if (archetype === 'apartment') {
+      modelData = buildApartmentModel(scene, property);
     } else if (archetype === 'commercial') {
       modelData = buildCommercialModel(scene, property);
     } else if (archetype === 'heritage') {
@@ -583,39 +587,42 @@ export default function Property3DViewerModal({ property, isOpen, onClose }) {
 
   if (!isOpen) return null;
 
+  const profile = getPropertyArchitecturalProfile(property);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md">
-      <div className={`relative bg-[#0F172A] border border-[#3D4127] rounded-3xl overflow-hidden shadow-2xl flex flex-col transition-all duration-300 ${
+      <div className={`relative bg-[#0F172A] border border-[#1E293B] rounded-3xl overflow-hidden shadow-2xl flex flex-col transition-all duration-300 ${
         isFullscreen ? 'w-full h-full rounded-none' : 'w-full max-w-6xl h-[88vh]'
       }`}>
         
         {/* TOP BAR / HEADER */}
-        <div className="px-6 py-3.5 bg-[#1E293B]/95 border-b border-[#3D4127]/60 flex items-center justify-between z-10">
+        <div className="px-6 py-3.5 bg-[#111827] border-b border-[#1E293B] flex items-center justify-between z-10">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-[#636B2F] text-white flex items-center justify-center shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-white text-[#111111] flex items-center justify-center shadow-md">
               <Compass className="w-5 h-5 animate-pulse" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight truncate max-w-xs sm:max-w-md">
+                <h3 className="text-sm sm:text-base font-bold text-white tracking-tight truncate max-w-xs sm:max-w-md">
                   {property?.name || 'Architectural Digital Twin'}
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#D4DE95]/20 text-[#D4DE95] text-[10px] font-bold border border-[#BAC095]/40 uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-sky-300 text-[10px] font-semibold border border-white/15 uppercase tracking-wider">
                   {activeArchetype === 'plot' ? 'Plotted Development 3D' :
-                   activeArchetype === 'house' ? 'Independent House G+1 3D' :
-                   activeArchetype === 'penthouse' ? 'Sky Penthouse 3D' :
-                   activeArchetype === 'commercial' ? 'Commercial Floor 3D' :
-                   activeArchetype === 'heritage' ? 'Colonial Estate 3D' :
-                   'Architectural Villa 3D'}
+                   activeArchetype === 'house' ? (profile.floors <= 1 ? 'Single-Level Town House 3D' : 'Independent House G+1 3D') :
+                   activeArchetype === 'apartment' ? 'Boutique Apartment Tower 3D' :
+                   activeArchetype === 'penthouse' ? 'Sky Duplex Penthouse 3D' :
+                   activeArchetype === 'commercial' ? 'Commercial Campus Floor 3D' :
+                   activeArchetype === 'heritage' ? 'Colonial Heritage Estate 3D' :
+                   'Custom Architectural Villa 3D'}
                 </span>
               </div>
-              <p className="text-[11px] text-[#BAC095] flex items-center space-x-1.5 mt-0.5">
-                <MapPin className="w-3 h-3 text-[#BAC095]" />
-                <span>{property?.locality || 'Prime Locality'}, {property?.city || 'Mumbai'}</span>
-                <span>·</span>
-                <span>{property?.built_up_area_sqft || property?.land_area_sqft || 3200} sqft</span>
-                <span>·</span>
-                <span className="text-[#D4DE95] font-semibold">
+              <p className="text-[11px] text-gray-300 flex items-center flex-wrap gap-x-1.5 mt-0.5">
+                <MapPin className="w-3 h-3 text-emerald-400" />
+                <span>{profile.envLabel}</span>
+                <span>&middot;</span>
+                <span>{profile.builtUpSqft > 0 ? `${profile.builtUpSqft.toLocaleString()} sqft` : `${profile.landSqft.toLocaleString()} sqft Plot`}</span>
+                <span>&middot;</span>
+                <span className="text-emerald-300 font-semibold">
                   INR {property?.estimated_value ? (property.estimated_value / 10000000).toFixed(2) + ' Cr' : '6.50 Cr'}
                 </span>
               </p>

@@ -21,6 +21,7 @@ import HavenFooter from '../../components/haven/HavenFooter';
 import { propertiesAPI, transparencyAPI } from '../../services/api';
 import { getPropertyFallbackImage } from '../../utils/propertyImages';
 import { detectPropertyArchetype } from '../../utils/threeArchitectures';
+import { getPropertyArchitecturalProfile } from '../../utils/propertyProfiles';
 import Property3DViewerModal from '../../components/properties/Property3DViewerModal';
 import AreaIntelligenceTab from '../../components/transparency/AreaIntelligenceTab';
 import BlueprintFloorPlanTab from '../../components/transparency/BlueprintFloorPlanTab';
@@ -588,75 +589,86 @@ export default function PropertyDetailPage() {
 
               {/* Tab 2: 3D View */}
               {activeTab === '3d' && (() => {
-                const arch = detectPropertyArchetype(property);
+                const profile3d = getPropertyArchitecturalProfile(property, transparencyData);
+                const arch = profile3d.archetype;
                 const archConfig = {
                   plot: {
                     title: 'Plotted Development 3D Digital Twin',
                     badge: 'Survey Plotted Layout',
-                    desc: 'Accurate cadastral survey boundary stones (P1-P4), 40-foot wide asphalt road frontage, setback markers, and site engineering tripod.',
+                    desc: `Accurate cadastral survey boundary stones (P1-P4) surrounded by ${profile3d.envLabel}.`,
                     features: [
                       { title: '40-Ft Bitumen Access Road', desc: 'Asphalt surface with yellow centerlines, streetlights & avenue trees' },
                       { title: 'Cadastral Survey Pillars', desc: 'Official red-capped RCC corner stones (NW, NE, SW, SE)' },
-                      { title: 'RERA Plotted Development', desc: 'Demarcated construction boundary with clear setback indicators' }
+                      { title: 'Site Surroundings Context', desc: profile3d.envLabel }
+                    ]
+                  },
+                  apartment: {
+                    title: 'Boutique Urban Apartment 3D Twin',
+                    badge: `${profile3d.bedrooms} BHK Urban Flat`,
+                    desc: `Multi-storey residential apartment massing situated in ${profile3d.envLabel} (${profile3d.builtUpSqft.toLocaleString()} sq. ft.).`,
+                    features: [
+                      { title: 'Multi-Floor Apartment Block', desc: 'Stacked residential balconies opening onto urban avenue trees' },
+                      { title: 'Corner Balcony & Open Salon', desc: 'Top showcase flat with interior walk mode & furnishings' },
+                      { title: 'Surrounding Neighborhood', desc: profile3d.envLabel }
                     ]
                   },
                   house: {
-                    title: 'Independent House G+1 3D Digital Twin',
-                    badge: 'G+1 Detached Residence',
-                    desc: 'Two-storey standalone home with private compound wall, entrance gate, car porch portico, terracotta pitched roof, and balcony.',
+                    title: profile3d.floors <= 1 ? 'Single-Level Town House 3D Twin' : 'Independent House G+1 3D Digital Twin',
+                    badge: profile3d.floors <= 1 ? 'Single-Storey Town Residence' : 'G+1 Detached Residence',
+                    desc: `${profile3d.floors}-floor home with compound wall, car portico & pitched roof surrounded by ${profile3d.envLabel}.`,
                     features: [
-                      { title: 'Compound Wall & Gate', desc: 'Private perimeter wall with entrance pillars and dedicated car porch' },
-                      { title: 'Terracotta Mangalore Roof', desc: 'Kiln-baked clay tiles with traditional pitched architectural gables' },
-                      { title: 'Ground & First Floor Layout', desc: 'Formal living salon, modular kitchen, and first-floor open balcony' }
+                      { title: 'Compound Wall & Car Portico', desc: 'Private perimeter compound with entrance gate and driveway' },
+                      { title: 'Terracotta Pitched Roof', desc: `Proportional ${profile3d.builtUpSqft.toLocaleString()} sq. ft. footprint` },
+                      { title: 'Local Surroundings', desc: profile3d.envLabel }
                     ]
                   },
                   penthouse: {
-                    title: 'Sky Penthouse 3D Digital Twin',
+                    title: 'Sky Duplex Penthouse 3D Twin',
                     badge: 'High-Rise Sky Duplex',
-                    desc: 'High-elevation sky duplex with floor-to-ceiling glass curtain walls, Italian Carrara marble, mezzanine master suite, and private plunge pool.',
+                    desc: `Cantilevered sky duplex overlooking ${profile3d.envLabel} with plunge pool terrace & mezzanine suite.`,
                     features: [
-                      { title: 'Polished Carrara Marble', desc: 'High-gloss Italian veined marble throughout living salon' },
-                      { title: 'Cantilevered Sky Deck & Pool', desc: 'Private plunge pool with animated ripple reflections and glass railing' },
-                      { title: 'Mezzanine Master Suite', desc: 'Floating architectural staircase leading to upper mezzanine bedroom' }
+                      { title: 'Waterfront / Skyline Vista', desc: profile3d.envLabel },
+                      { title: 'Cantilevered Sky Deck & Pool', desc: 'Private plunge pool with animated water reflections' },
+                      { title: 'Mezzanine Master Suite', desc: 'Floating staircase leading to upper mezzanine bedroom' }
                     ]
                   },
                   commercial: {
                     title: 'Corporate Executive Floor 3D Twin',
                     badge: 'Commercial Office Floor',
-                    desc: 'Modern commercial floor with glazed curtain facade, acoustic ceiling grid, glass executive boardroom, and workstation pods.',
+                    desc: `Glazed commercial floorplate surrounded by ${profile3d.envLabel} with boardroom and workstation bays.`,
                     features: [
-                      { title: 'Executive Boardroom', desc: 'Glass-enclosed boardroom with conference table and presentation wall' },
-                      { title: 'Reception & Workstations', desc: 'Open-plan workspace pods and executive corner suite' },
-                      { title: 'Acoustic Grid Lighting', desc: 'Even architectural ceiling illumination and downlights' }
+                      { title: 'Executive Boardroom', desc: 'Conference suite surrounded by floor-to-ceiling curtain glass' },
+                      { title: 'HITEC Campus Surroundings', desc: profile3d.envLabel },
+                      { title: 'Grade-A Illumination', desc: 'Clean modern office ceiling lighting and workstation pods' }
                     ]
                   },
                   heritage: {
                     title: 'Colonial Heritage Estate 3D Twin',
                     badge: 'Heritage Classical Estate',
-                    desc: 'Stately colonial architecture with Tuscan portico colonnade, classical pediment roof, antique hardwood floors, and grand hall.',
+                    desc: `Stately Tuscan colonnade manor with symmetrical wings & central carriage fountain set inside ${profile3d.envLabel}.`,
                     features: [
-                      { title: 'Neoclassical Colonnade', desc: 'Monumental portico pillars supporting classical pediment' },
-                      { title: 'Antique Parquet Flooring', desc: 'Rich aged teak and rosewood natural hardwood planks' },
-                      { title: 'Grand Reception Hall', desc: 'Expansive colonial entertaining spaces and veranda' }
+                      { title: '6-Column Tuscan Portico', desc: 'Monumental colonnade portico supporting hipped pediment' },
+                      { title: 'Carriage Circle & Fountain', desc: 'Circular driveway with central stone water fountain' },
+                      { title: 'Botanical Heritage Lawn', desc: profile3d.envLabel }
                     ]
                   },
                   villa: {
-                    title: 'Contemporary Luxury Villa 3D Twin',
-                    badge: 'Architectural Estate Villa',
-                    desc: 'Multi-tiered horizontal modernist volumes, natural travertine stone, teakwood sun deck, 14m swimming pool, and tropical palms.',
+                    title: `Custom ${profile3d.floors}-Floor Villa 3D Twin`,
+                    badge: 'Custom Estate Villa',
+                    desc: `${profile3d.floors}-tier villa scaled for ${profile3d.builtUpSqft.toLocaleString()} sq. ft. featuring bespoke surroundings: ${profile3d.envLabel}.`,
                     features: [
-                      { title: '14m Infinity Swimming Pool', desc: 'Real-time shimmering water reflections and underwater LED illumination' },
-                      { title: 'Travertine & Teak Facades', desc: 'Natural porous limestone cladding and weather-resistant teak paneling' },
-                      { title: 'Expansive Estate Grounds', desc: 'Manicured natural green lawn, tropical palms, and car portico' }
+                      { title: 'Site-Unique Surroundings', desc: profile3d.envLabel },
+                      { title: 'Infinity Pool & Sun Deck', desc: 'Custom pool placement with real-time shimmering water reflections' },
+                      { title: 'Multi-Tier Architecture', desc: `${profile3d.floors}-storey facade tailored to property classification` }
                     ]
                   }
                 }[arch] || {
                   title: 'Architectural Digital Twin',
                   badge: '3D Virtual Tour',
-                  desc: 'Full exterior grounds, dollhouse cutaway floorplan, and cursor-responsive first-person interior walkthrough.',
+                  desc: `Exterior grounds and interior walkthrough for ${profile3d.envLabel}.`,
                   features: [
-                    { title: 'Full Exterior Grounds', desc: '360 degree orbit inspection of grounds, driveway, and facade' },
-                    { title: 'Dollhouse Cutaway Mode', desc: 'Roof-lifted 3D spatial floorplan showing room circulation' },
+                    { title: 'Site Surroundings', desc: profile3d.envLabel },
+                    { title: 'Dollhouse Cutaway Mode', desc: 'Roof-lifted 3D spatial floorplan' },
                     { title: 'Cursor Look & Walk', desc: 'First-person camera tracking cursor motion with click-to-walk' }
                   ]
                 };
