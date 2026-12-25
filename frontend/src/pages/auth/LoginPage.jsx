@@ -5,43 +5,27 @@ import { useAuth } from '../../context/AuthContext';
 
 const demoProfiles = [
   {
-    role: "Bank Officer",
-    email: "officer@propwise.ai",
-    pass: "Officer@PropWise2026",
-    badge: "Underwriting & Loans",
-    color: "#3978F6",
-    bg: "bg-blue-50 border-blue-200 text-blue-700"
-  },
-  {
-    role: "Customer / Borrower",
+    role: "Buyer / Property Owner",
     email: "customer@propwise.ai",
     pass: "Customer@PropWise2026",
-    badge: "Portfolio & Applications",
+    badge: "Shortlist, Offers & Listings",
     color: "#059669",
     bg: "bg-emerald-50 border-emerald-200 text-emerald-700"
   },
   {
-    role: "Property Analyst",
-    email: "analyst@propwise.ai",
-    pass: "Analyst@PropWise2026",
-    badge: "Valuation & Risk",
-    color: "#0284C7",
-    bg: "bg-sky-50 border-sky-200 text-sky-700"
-  },
-  {
-    role: "Enterprise Admin",
+    role: "Estate Advisor / Admin",
     email: "admin@propwise.ai",
     pass: "Admin@PropWise2026",
-    badge: "Full Governance",
-    color: "#D97706",
-    bg: "bg-amber-50 border-amber-200 text-amber-800"
+    badge: "Leads, Audits & Valuation",
+    color: "#111111",
+    bg: "bg-zinc-50 border-zinc-200 text-zinc-800"
   }
 ];
 
 export default function LoginPage() {
   // Pre-fill fake/demo credentials by default so user can sign in immediately
-  const [email, setEmail] = useState('officer@propwise.ai');
-  const [password, setPassword] = useState('Officer@PropWise2026');
+  const [email, setEmail] = useState('customer@propwise.ai');
+  const [password, setPassword] = useState('Customer@PropWise2026');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -171,7 +155,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. officer@propwise.ai or test@demo.com"
+                  placeholder="e.g. buyer@demo.com"
                   className="w-full bg-[#F7F7F7] border border-[#E5E5E5] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#111111] placeholder-[#737373]/70 focus:outline-none focus:border-[#111111] focus:bg-white transition-colors"
                 />
               </div>

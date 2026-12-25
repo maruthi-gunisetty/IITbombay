@@ -907,20 +907,20 @@ export default function PropertyDetailPage() {
                 </div>
               </div>
 
-              {/* Interactive Mortgage Debt Service Calculator */}
+              {/* Interactive Monthly Budget & EMI Estimator */}
               <div className="bg-[#11141B] p-6 rounded-2xl border border-[#1E2634] shadow-xl flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <h4 className="text-base text-white font-semibold">
-                    Financing &amp; Debt Service
+                    Monthly Payment Budget Planner
                   </h4>
                   <span className="text-[10px] font-bold uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                    Underwriting
+                    Estimator
                   </span>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-xs mb-1.5">
-                    <span className="text-gray-400">Loan Principal</span>
+                    <span className="text-gray-400">Financed Amount</span>
                     <span className="font-bold text-emerald-400">
                       {formatINR(loanAmount)}
                     </span>
@@ -961,20 +961,24 @@ export default function PropertyDetailPage() {
                   </div>
                 </div>
 
-                <div className="p-4 bg-[#161B24] rounded-xl border border-[#232B38] flex items-center justify-between">
+                <div className="p-4 bg-[#161B24] rounded-xl border border-[#232B38] flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-[10px] text-gray-400 uppercase font-bold">Estimated Monthly Debt Service</p>
+                    <p className="text-[10px] text-gray-400 uppercase font-bold">Estimated Monthly EMI</p>
                     <p className="text-xl font-bold text-emerald-400">
                       {formatINR(monthlyPayment)}{' '}
                       <span className="text-xs text-gray-400 font-normal">/ mo</span>
                     </p>
                   </div>
-                  <Link
-                    to={`/dashboard/mortgage?property_id=${property.id}&amount=${loanAmount}`}
-                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition-colors shadow-md shadow-emerald-950/20"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInquiryMode('Private Property Tour');
+                      setShowTourModal(true);
+                    }}
+                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition-colors shadow-md shadow-emerald-950/20 cursor-pointer"
                   >
-                    Apply Now
-                  </Link>
+                    Book Visit
+                  </button>
                 </div>
               </div>
             </div>

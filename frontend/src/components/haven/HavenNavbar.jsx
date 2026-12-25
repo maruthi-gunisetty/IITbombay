@@ -10,12 +10,10 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const navLinks = [
-    { label: 'Buy', path: '/catalog' },
-    { label: 'Rent', path: '/catalog?type=Rent' },
-    { label: 'Sell', path: '/valuation' },
-    { label: 'Exclusive Estates', path: '/catalog?category=exclusive' },
-    { label: 'Neighborhoods', path: '/catalog?view=neighborhoods' },
-    { label: 'Agents', path: '/advisor' },
+    { label: 'Browse Homes', path: '/catalog' },
+    { label: 'Villas & Houses', path: '/catalog?type=Villa' },
+    { label: 'Plots & Land', path: '/catalog?type=Plot' },
+    { label: 'AI Valuation & 10-Yr Forecast', path: '/valuation' },
     { label: 'Market Insights', path: '/dashboard/market' }
   ];
 
@@ -132,12 +130,12 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
                       AI Valuation Studio
                     </Link>
                     <Link
-                      to="/dashboard/mortgage"
+                      to="/dashboard/leads"
                       onClick={() => setProfileDropdownOpen(false)}
                       className="flex items-center gap-2 px-4 py-2 text-xs text-[#111111] hover:bg-[#F7F7F7] font-medium"
                     >
-                      <span className="material-symbols-outlined text-[18px] text-[#525252]">account_balance</span>
-                      Mortgage Desk
+                      <span className="material-symbols-outlined text-[18px] text-[#525252]">event_available</span>
+                      Leads &amp; Site Visits
                     </Link>
                     <Link
                       to="/dashboard/settings"

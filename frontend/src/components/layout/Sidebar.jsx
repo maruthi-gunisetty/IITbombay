@@ -72,7 +72,7 @@ const Sidebar = () => {
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
 
         {/* MAIN */}
-        <div className={collapsed ? 'hidden' : navSectionClass}>Main</div>
+        <div className={collapsed ? 'hidden' : navSectionClass}>Discover &amp; Manage</div>
         <NavLink to="/dashboard" end className={linkClass} title="Overview">
           <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
           {!collapsed && <span>Overview</span>}
@@ -81,32 +81,24 @@ const Sidebar = () => {
           <Building2 className="w-4 h-4 flex-shrink-0" />
           {!collapsed && <span>Properties</span>}
         </NavLink>
-        <NavLink to="/dashboard/valuation" className={linkClass} title="Property Valuation">
-          <Calculator className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Property Valuation</span>}
-        </NavLink>
-        <NavLink to="/dashboard/mortgage" className={linkClass} title="Mortgage Underwriting">
-          <Landmark className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Mortgage Underwriting</span>}
+        <NavLink to="/dashboard/leads" className={linkClass} title="Leads & Site Visits">
+          <CalendarClock className="w-4 h-4 flex-shrink-0" />
+          {!collapsed && <span>Leads &amp; Site Visits</span>}
         </NavLink>
 
         {/* INTELLIGENCE */}
-        <div className={collapsed ? 'hidden' : navSectionClass}>Intelligence</div>
-        <NavLink to="/dashboard/risk" className={linkClass} title="Risk Intelligence">
-          <ShieldAlert className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Risk Intelligence</span>}
+        <div className={collapsed ? 'hidden' : navSectionClass}>Valuation &amp; Legal</div>
+        <NavLink to="/dashboard/valuation" className={linkClass} title="AI Valuation & Forecast">
+          <Calculator className="w-4 h-4 flex-shrink-0" />
+          {!collapsed && <span>AI Valuation</span>}
         </NavLink>
-        <NavLink to="/dashboard/documents" className={linkClass} title="Document Intelligence">
+        <NavLink to="/dashboard/documents" className={linkClass} title="Legal Documents">
           <FileText className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Document Intelligence</span>}
+          {!collapsed && <span>Legal Documents</span>}
         </NavLink>
-        <NavLink to="/dashboard/fraud" className={linkClass} title="Fraud & Anomalies">
-          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Fraud &amp; Anomalies</span>}
-        </NavLink>
-        <NavLink to="/dashboard/location" className={linkClass} title="Location Intelligence">
+        <NavLink to="/dashboard/location" className={linkClass} title="Location Map">
           <MapPin className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Location Intelligence</span>}
+          {!collapsed && <span>Location Map</span>}
         </NavLink>
         <NavLink to="/dashboard/market" className={linkClass} title="Market Analytics">
           <TrendingUp className="w-4 h-4 flex-shrink-0" />
@@ -114,14 +106,10 @@ const Sidebar = () => {
         </NavLink>
 
         {/* MANAGEMENT */}
-        <div className={collapsed ? 'hidden' : navSectionClass}>Management</div>
+        <div className={collapsed ? 'hidden' : navSectionClass}>Workspace</div>
         <NavLink to="/dashboard/reports" className={linkClass} title="Reports & Dossiers">
           <FileCheck2 className="w-4 h-4 flex-shrink-0" />
           {!collapsed && <span>Reports &amp; Dossiers</span>}
-        </NavLink>
-        <NavLink to="/dashboard/leads" className={linkClass} title="Leads & Site Visits">
-          <CalendarClock className="w-4 h-4 flex-shrink-0" />
-          {!collapsed && <span>Leads &amp; Site Visits</span>}
         </NavLink>
         <NavLink to="/dashboard/notifications" className={linkClass} title="Notifications">
           <Bell className="w-4 h-4 flex-shrink-0" />

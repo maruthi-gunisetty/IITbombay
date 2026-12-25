@@ -5,9 +5,6 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 // Layout
 import DashboardLayout from './components/layout/DashboardLayout';
 
-// Cashflow AI Suite
-import CashflowPortal from './pages/cashflow/CashflowPortal';
-
 // Public & Auth Pages
 import LandingPage from './pages/public/LandingPage';
 import PropertyCatalogPage from './pages/properties/PropertyCatalogPage';
@@ -22,10 +19,7 @@ import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
 import DashboardOverview from './pages/dashboard/DashboardOverview';
 import PropertyList from './pages/properties/PropertyList';
 import ValuationStudio from './pages/valuation/ValuationStudio';
-import MortgageWorkspace from './pages/mortgage/MortgageWorkspace';
-import UnifiedRiskCenter from './pages/risk/UnifiedRiskCenter';
 import DocumentStudio from './pages/documents/DocumentStudio';
-import FraudDetectionWorkspace from './pages/fraud/FraudDetectionWorkspace';
 import LocationIntelligence from './pages/location/LocationIntelligence';
 import MarketAnalytics from './pages/market/MarketAnalytics';
 import ReportsWorkspace from './pages/reports/ReportsWorkspace';
@@ -61,7 +55,6 @@ const AppRoutes = () => {
       <Route path="/properties" element={<PropertyCatalogPage />} />
       <Route path="/list-property" element={<ListPropertyPage />} />
       <Route path="/property/:id" element={<PropertyDetailPage />} />
-      <Route path="/cashflow" element={<CashflowPortal defaultScreen="retail_kirana_dashboard" />} />
       <Route path="/properties/:id" element={<PropertyDetailPage />} />
       <Route path="/valuation" element={<AdvisorValuationPage />} />
       <Route path="/advisor" element={<AdvisorValuationPage />} />
@@ -81,10 +74,10 @@ const AppRoutes = () => {
         <Route index element={<DashboardOverview />} />
         <Route path="properties" element={<PropertyList />} />
         <Route path="valuation" element={<ValuationStudio />} />
-        <Route path="mortgage" element={<MortgageWorkspace />} />
-        <Route path="risk" element={<UnifiedRiskCenter />} />
+        <Route path="mortgage" element={<Navigate to="/dashboard/leads" replace />} />
+        <Route path="risk" element={<Navigate to="/dashboard/properties" replace />} />
         <Route path="documents" element={<DocumentStudio />} />
-        <Route path="fraud" element={<FraudDetectionWorkspace />} />
+        <Route path="fraud" element={<Navigate to="/dashboard/properties" replace />} />
         <Route path="location" element={<LocationIntelligence />} />
         <Route path="market" element={<MarketAnalytics />} />
         <Route path="reports" element={<ReportsWorkspace />} />

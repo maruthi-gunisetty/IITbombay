@@ -6,25 +6,17 @@ import { useAuth } from '../../context/AuthContext';
 const demoRoles = [
   {
     role: 'Customer',
-    label: 'Borrower / Owner',
+    label: 'Buyer / Property Owner',
     name: 'Rahul Sharma',
     email: 'rahul.sharma@demo.com',
     phone: '+91 98200 12345',
     pass: 'Demo@12345'
   },
   {
-    role: 'Bank Officer',
-    label: 'Credit Officer',
-    name: 'Vikramaditya Sengupta',
-    email: 'officer@demo.com',
-    phone: '+91 98211 54321',
-    pass: 'Demo@12345'
-  },
-  {
     role: 'Property Analyst',
-    label: 'Asset Valuer',
+    label: 'Real Estate Valuer',
     name: 'Ananya Deshmukh',
-    email: 'analyst@demo.com',
+    email: 'ananya.valuer@demo.com',
     phone: '+91 98322 98765',
     pass: 'Demo@12345'
   }
@@ -144,7 +136,7 @@ const RegisterPage = () => {
             <p className="text-[11px] text-[#525252] leading-relaxed">
               Default fake credentials are pre-filled below. Click any role button to switch or click <b>Complete Registration</b> to start.
             </p>
-            <div className="grid grid-cols-3 gap-1.5 mt-2.5">
+            <div className="grid grid-cols-2 gap-2 mt-2.5">
               {demoRoles.map((demo) => (
                 <button
                   key={demo.role}
@@ -156,7 +148,7 @@ const RegisterPage = () => {
                       : 'bg-white text-[#525252] border-[#E5E5E5] hover:border-[#111111] hover:text-[#111111]'
                   }`}
                 >
-                  {demo.role}
+                  {demo.label}
                 </button>
               ))}
             </div>
@@ -176,11 +168,10 @@ const RegisterPage = () => {
               <label className="block text-xs font-semibold text-[#111111] mb-1.5">
                 Designated Account Role
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {[
-                  { role: 'Customer', label: 'Borrower / Owner' },
-                  { role: 'Bank Officer', label: 'Credit Officer' },
-                  { role: 'Property Analyst', label: 'Asset Valuer' }
+                  { role: 'Customer', label: 'Buyer / Owner' },
+                  { role: 'Property Analyst', label: 'Real Estate Valuer' }
                 ].map(({ role, label }) => (
                   <button
                     key={role}
@@ -190,14 +181,13 @@ const RegisterPage = () => {
                       if (match) handleFillDemo(match);
                       else setFormData({ ...formData, accountType: role });
                     }}
-                    className={`py-2 px-1 text-center rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
+                    className={`py-2 px-2 text-center rounded-xl border text-[11px] font-semibold transition-all cursor-pointer ${
                       formData.accountType === role
                         ? 'bg-[#111111] border-[#111111] text-white'
                         : 'bg-[#F7F7F7] border-[#E5E5E5] text-[#525252] hover:text-[#111111]'
                     }`}
                   >
-                    <span className="block truncate">{role}</span>
-                    <span className="block text-[9px] opacity-75 font-normal truncate">{label}</span>
+                    <span className="block truncate">{label}</span>
                   </button>
                 ))}
               </div>

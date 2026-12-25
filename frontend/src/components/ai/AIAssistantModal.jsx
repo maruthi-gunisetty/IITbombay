@@ -120,7 +120,7 @@ const AIAssistantModal = ({ contextType = 'general', referenceId = null }) => {
     "Hi",
     "Current land cost & 10-year value",
     "Houses available to buy",
-    "Check mortgage & home loan EMI"
+    "Check RERA, UDS & stamp duty"
   ];
 
   return (

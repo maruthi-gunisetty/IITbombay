@@ -81,9 +81,9 @@ export default function HavenFooter() {
             </h4>
             <ul className="flex flex-col gap-2 text-xs">
               <li><Link to="/valuation" className="hover:text-[#111111] transition-colors">AI Property Valuation</Link></li>
-              <li><Link to="/advisor" className="hover:text-[#111111] transition-colors">Property Advisory</Link></li>
-              <li><Link to="/dashboard/mortgage" className="hover:text-[#111111] transition-colors">Mortgage Underwriting</Link></li>
-              <li><Link to="/dashboard/risk" className="hover:text-[#111111] transition-colors">Risk Intelligence</Link></li>
+              <li><Link to="/list-property" className="hover:text-[#111111] transition-colors">List Your Property</Link></li>
+              <li><Link to="/catalog" className="hover:text-[#111111] transition-colors">Map &amp; Compare Homes</Link></li>
+              <li><Link to="/dashboard/leads" className="hover:text-[#111111] transition-colors">Leads &amp; Site Visits</Link></li>
               <li><Link to="/dashboard/market" className="hover:text-[#111111] transition-colors">Market Index</Link></li>
             </ul>
           </div>

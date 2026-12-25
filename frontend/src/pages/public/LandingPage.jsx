@@ -98,11 +98,11 @@ const PLATFORM_PILLARS = [
   },
   {
     icon: Landmark,
-    name: 'Mortgage & EC Check',
-    role: 'Bank Charge & LTV Engine',
-    metric: 'DTI < 45%',
-    metricLabel: 'Underwriting Policy',
-    link: '/login'
+    name: 'Stamp Duty & Title Check',
+    role: 'Taxes & Existing Mortgage Check',
+    metric: '13+ States',
+    metricLabel: 'On-Road Cost Engine',
+    link: '/catalog'
   },
   {
     icon: Bot,
@@ -1041,9 +1041,9 @@ export default function LandingPage() {
           </div>
 
           <div className="space-y-2">
-            <span className="font-semibold text-[#111111] block">Intelligence</span>
-            <Link to="/dashboard/mortgage" className="block hover:text-[#111111] transition-colors">Mortgage Underwriting</Link>
-            <Link to="/dashboard/risk" className="block hover:text-[#111111] transition-colors">Risk Intelligence</Link>
+            <span className="font-semibold text-[#111111] block">Core Tools</span>
+            <Link to="/list-property" className="block hover:text-[#111111] transition-colors">List Your Property</Link>
+            <Link to="/dashboard/leads" className="block hover:text-[#111111] transition-colors">Leads &amp; Site Visits</Link>
             <Link to="/dashboard/ai-chat" className="block hover:text-[#111111] transition-colors">Ask VESTORA AI</Link>
           </div>
 

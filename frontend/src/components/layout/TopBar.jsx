@@ -5,23 +5,21 @@ import { useAuth } from '../../context/AuthContext';
 import { notificationsAPI } from '../../services/api';
 
 const routeTitleMap = {
-  '/dashboard': 'Executive Overview',
+  '/dashboard': 'Real Estate Overview',
   '/dashboard/properties': 'Property Portfolio Management',
-  '/dashboard/valuation': 'AI Property Valuation Studio',
-  '/dashboard/mortgage': 'Mortgage Underwriting Engine',
-  '/dashboard/risk': 'Unified Risk Intelligence',
-  '/dashboard/documents': 'Document Intelligence & OCR',
-  '/dashboard/fraud': 'Fraud & Anomaly Detection',
-  '/dashboard/location': 'Geospatial Location Intelligence',
+  '/dashboard/leads': 'Leads, Site Visits & Buyer Offers',
+  '/dashboard/valuation': 'AI Property Valuation & 10-Yr Forecast',
+  '/dashboard/documents': 'Legal Documents & Verification',
+  '/dashboard/location': 'Geospatial Location Map',
   '/dashboard/market': 'Market Analytics & Price Velocity',
-  '/dashboard/reports': 'Institutional Reports & Dossiers',
+  '/dashboard/reports': 'Certified Property Reports & Dossiers',
   '/dashboard/notifications': 'Notification Center',
   '/dashboard/ai-chat': 'Gruha Anwesh Intelligence Assistant',
-  '/dashboard/admin/users': 'Enterprise User Directory',
-  '/dashboard/admin/audit-logs': 'Immutable Audit Traceability',
-  '/dashboard/compliance': 'Responsible AI Governance & Compliance',
-  '/dashboard/settings': 'Settings & BYOK API Configuration',
-  '/dashboard/help': 'Platform Help Center & Knowledge Base',
+  '/dashboard/admin/users': 'User Directory',
+  '/dashboard/admin/audit-logs': 'Audit Traceability',
+  '/dashboard/compliance': 'Transparency & Legal Standards',
+  '/dashboard/settings': 'Settings & Personal API Key (BYOK)',
+  '/dashboard/help': 'Platform Help Center & Guide',
 };
 
 const TopBar = () => {
@@ -94,7 +92,7 @@ const TopBar = () => {
           <Search className="w-4 h-4 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search properties, loan IDs, reports..."
+            placeholder="Search properties, cities, localities..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-[#F7F7F7] border border-[#E5E5E5] rounded-full pl-9 pr-4 py-1.5 text-xs text-[#111111] placeholder-[#737373] focus:outline-none focus:border-[#111111] transition-colors"
