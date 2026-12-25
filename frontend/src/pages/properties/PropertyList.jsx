@@ -44,7 +44,7 @@ const PropertyList = () => {
     amenities: ['Gym', '24/7 Security', 'Power Backup'],
     latitude: 19.1176,
     longitude: 72.9060,
-    image_url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'
+    image_url: '/property-photos/prop-03.jpg'
   });
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');

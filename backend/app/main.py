@@ -151,7 +151,7 @@ def seed_initial_data():
             "longitude": 72.9060,
             "status": "Active",
             "estimated_value": 74500000.0,
-            "image_url": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80"
+            "image_url": "/property-photos/prop-01.jpg"
         }, owner_id=customer_user["id"])
 
         p2 = repo.create_property({
@@ -177,7 +177,7 @@ def seed_initial_data():
             "longitude": 72.8155,
             "status": "Active",
             "estimated_value": 215000000.0,
-            "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
+            "image_url": "/property-photos/prop-02.jpg"
         }, owner_id=customer_user["id"])
 
         p3 = repo.create_property({
@@ -203,7 +203,7 @@ def seed_initial_data():
             "longitude": 77.6408,
             "status": "Active",
             "estimated_value": 26400000.0,
-            "image_url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80"
+            "image_url": "/property-photos/prop-03.jpg"
         }, owner_id=customer_user["id"])
 
         p4 = repo.create_property({
@@ -229,7 +229,7 @@ def seed_initial_data():
             "longitude": 78.3762,
             "status": "Active",
             "estimated_value": 32200000.0,
-            "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80"
+            "image_url": "/property-photos/prop-04.jpg"
         }, owner_id=customer_user["id"])
 
         # Seed Loan Application

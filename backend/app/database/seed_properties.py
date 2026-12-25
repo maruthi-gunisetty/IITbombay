@@ -26,7 +26,7 @@ SECTOR_PROPERTIES = [
         "longitude": 72.8742,
         "status": "Available",
         "estimated_value": 168000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-14.jpg"
     },
     {
         "name": "Anjuna Cliffside Infinity Ocean Villa",
@@ -51,7 +51,7 @@ SECTOR_PROPERTIES = [
         "longitude": 73.7407,
         "status": "Available",
         "estimated_value": 142000000.0,
-        "image_url": "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-15.jpg"
     },
     {
         "name": "ECR Neelankarai Ocean Promenade Villa",
@@ -76,7 +76,7 @@ SECTOR_PROPERTIES = [
         "longitude": 80.2584,
         "status": "Available",
         "estimated_value": 135000000.0,
-        "image_url": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-16.jpg"
     },
     {
         "name": "Marine Drive Backwater Harbor Villa",
@@ -101,7 +101,7 @@ SECTOR_PROPERTIES = [
         "longitude": 76.2756,
         "status": "Available",
         "estimated_value": 89000000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-17.jpg"
     },
     {
         "name": "Rushikonda Sea Breeze Ridge Villa",
@@ -126,7 +126,7 @@ SECTOR_PROPERTIES = [
         "longitude": 83.3854,
         "status": "Available",
         "estimated_value": 78000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-18.jpg"
     },
 
     # --- SECTOR 2: LAKESIDE & WATERFRONT PENTHOUSES (4) ---
@@ -153,7 +153,7 @@ SECTOR_PROPERTIES = [
         "longitude": 78.4738,
         "status": "Available",
         "estimated_value": 92000000.0,
-        "image_url": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-19.jpg"
     },
     {
         "name": "Ulsoor Lakeview Crown Sky Duplex",
@@ -178,7 +178,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.6286,
         "status": "Available",
         "estimated_value": 84000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-20.jpg"
     },
     {
         "name": "Upper Lakefront Crest Residence",
@@ -203,7 +203,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.3860,
         "status": "Available",
         "estimated_value": 54000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-21.jpg"
     },
     {
         "name": "Sukhna Lakefront Promenade Duplex",
@@ -228,7 +228,7 @@ SECTOR_PROPERTIES = [
         "longitude": 76.8188,
         "status": "Available",
         "estimated_value": 98000000.0,
-        "image_url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-22.jpg"
     },
 
     # --- SECTOR 3: CHAMPIONSHIP GOLF FAIRWAY VILLAS (4) ---
@@ -255,7 +255,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.6974,
         "status": "Available",
         "estimated_value": 182000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-23.jpg"
     },
     {
         "name": "Oxford Golf Greens Fairway Villa",
@@ -280,7 +280,7 @@ SECTOR_PROPERTIES = [
         "longitude": 73.7618,
         "status": "Available",
         "estimated_value": 115000000.0,
-        "image_url": "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-24.jpg"
     },
     {
         "name": "Jaypee Greens Championship Golf Estate",
@@ -305,7 +305,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.5236,
         "status": "Available",
         "estimated_value": 145000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-25.jpg"
     },
     {
         "name": "Boulder Hills Fairway Pavilion",
@@ -330,7 +330,7 @@ SECTOR_PROPERTIES = [
         "longitude": 78.3347,
         "status": "Available",
         "estimated_value": 152000000.0,
-        "image_url": "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-26.jpg"
     },
 
     # --- SECTOR 4: GRANITE HILLTOP & RIDGE COMPOUNDS (3) ---
@@ -357,7 +357,7 @@ SECTOR_PROPERTIES = [
         "longitude": 78.4398,
         "status": "Available",
         "estimated_value": 245000000.0,
-        "image_url": "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-27.jpg"
     },
     {
         "name": "Lonavala Valley Rim Basalt Villa",
@@ -382,7 +382,7 @@ SECTOR_PROPERTIES = [
         "longitude": 73.4091,
         "status": "Available",
         "estimated_value": 94000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-28.jpg"
     },
     {
         "name": "Yercaud Servarayan Granite Ridge Home",
@@ -407,7 +407,7 @@ SECTOR_PROPERTIES = [
         "longitude": 78.2093,
         "status": "Available",
         "estimated_value": 42000000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-29.jpg"
     },
 
     # --- SECTOR 5: BAMBOO & BOTANICAL COURTYARD VILLAS (4) ---
@@ -434,7 +434,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.7499,
         "status": "Available",
         "estimated_value": 126000000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-30.jpg"
     },
     {
         "name": "Koregaon Park Bamboo Grove Residence",
@@ -459,7 +459,7 @@ SECTOR_PROPERTIES = [
         "longitude": 73.8940,
         "status": "Available",
         "estimated_value": 138000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-31.jpg"
     },
     {
         "name": "Vasant Vihar Courtyard Garden Retreat",
@@ -484,7 +484,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.1617,
         "status": "Available",
         "estimated_value": 340000000.0,
-        "image_url": "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-32.jpg"
     },
     {
         "name": "Boat Club Road Botanical Sanctuary",
@@ -509,7 +509,7 @@ SECTOR_PROPERTIES = [
         "longitude": 80.2494,
         "status": "Available",
         "estimated_value": 285000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-33.jpg"
     },
 
     # --- SECTOR 6: HERITAGE & DESERT SANDSTONE HAVELIS (5) ---
@@ -536,7 +536,7 @@ SECTOR_PROPERTIES = [
         "longitude": 73.6808,
         "status": "Available",
         "estimated_value": 195000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-34.jpg"
     },
     {
         "name": "Jaipur Civil Lines Pink Sandstone Courtyard",
@@ -561,7 +561,7 @@ SECTOR_PROPERTIES = [
         "longitude": 75.7885,
         "status": "Available",
         "estimated_value": 148000000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-35.jpg"
     },
     {
         "name": "Pondicherry White Town French Colonial Villa",
@@ -586,7 +586,7 @@ SECTOR_PROPERTIES = [
         "longitude": 79.8350,
         "status": "Available",
         "estimated_value": 86000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-36.jpg"
     },
     {
         "name": "Fort Kochi Dutch Heritage Courtyard Manor",
@@ -611,7 +611,7 @@ SECTOR_PROPERTIES = [
         "longitude": 76.2421,
         "status": "Available",
         "estimated_value": 74000000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-37.jpg"
     },
     {
         "name": "Lutyens Golf Links Classical Heritage Estate",
@@ -636,7 +636,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.2167,
         "status": "Off-Market",
         "estimated_value": 650000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-38.jpg"
     },
 
     # --- SECTOR 7: IT CORRIDOR & COMMERCIAL EXECUTIVE FLOORS (4) ---
@@ -663,7 +663,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.7366,
         "status": "Available",
         "estimated_value": 92000000.0,
-        "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-39.jpg"
     },
     {
         "name": "DLF Cyber City Executive Tech Plate",
@@ -688,7 +688,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.0895,
         "status": "Available",
         "estimated_value": 118000000.0,
-        "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-40.jpg"
     },
     {
         "name": "GIFT City FinTech Tower Executive Suite",
@@ -713,7 +713,7 @@ SECTOR_PROPERTIES = [
         "longitude": 72.6844,
         "status": "Available",
         "estimated_value": 68000000.0,
-        "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-41.jpg"
     },
     {
         "name": "OMR Tidel Corridor Corporate Floor",
@@ -738,7 +738,7 @@ SECTOR_PROPERTIES = [
         "longitude": 80.2483,
         "status": "Available",
         "estimated_value": 56000000.0,
-        "image_url": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-42.jpg"
     },
 
     # --- SECTOR 8: METRO BOUTIQUE APARTMENTS (5) ---
@@ -765,7 +765,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.6245,
         "status": "Available",
         "estimated_value": 34500000.0,
-        "image_url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-43.jpg"
     },
     {
         "name": "Lower Parel Skycrest Tower Residence",
@@ -790,7 +790,7 @@ SECTOR_PROPERTIES = [
         "longitude": 72.8300,
         "status": "Available",
         "estimated_value": 112000000.0,
-        "image_url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-44.jpg"
     },
     {
         "name": "Adyar Banyan Avenue Boutique Flat",
@@ -815,7 +815,7 @@ SECTOR_PROPERTIES = [
         "longitude": 80.2565,
         "status": "Available",
         "estimated_value": 29500000.0,
-        "image_url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-45.jpg"
     },
     {
         "name": "Ballygunge Park Urban Canopy Flat",
@@ -840,7 +840,7 @@ SECTOR_PROPERTIES = [
         "longitude": 88.3655,
         "status": "Available",
         "estimated_value": 31000000.0,
-        "image_url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-46.jpg"
     },
     {
         "name": "Satellite Boulevard Corner 3 BHK Flat",
@@ -865,7 +865,7 @@ SECTOR_PROPERTIES = [
         "longitude": 72.5250,
         "status": "Available",
         "estimated_value": 18500000.0,
-        "image_url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-47.jpg"
     },
 
     # --- SECTOR 9: TOWN & EDUCATION ZONE INDEPENDENT HOUSES (5) ---
@@ -892,7 +892,7 @@ SECTOR_PROPERTIES = [
         "longitude": 80.4250,
         "status": "Available",
         "estimated_value": 14500000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-48.jpg"
     },
     {
         "name": "Benz Circle Central Independent Residence",
@@ -917,7 +917,7 @@ SECTOR_PROPERTIES = [
         "longitude": 80.6561,
         "status": "Available",
         "estimated_value": 24800000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-49.jpg"
     },
     {
         "name": "Tirupati SVU Campus Foothills House",
@@ -942,7 +942,7 @@ SECTOR_PROPERTIES = [
         "longitude": 79.4092,
         "status": "Available",
         "estimated_value": 13200000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-50.jpg"
     },
     {
         "name": "Gokulam Park Lane Courtyard House",
@@ -967,7 +967,7 @@ SECTOR_PROPERTIES = [
         "longitude": 76.6258,
         "status": "Available",
         "estimated_value": 17800000.0,
-        "image_url": "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-51.jpg"
     },
     {
         "name": "Chandigarh Sector 9 Veranda House",
@@ -992,7 +992,7 @@ SECTOR_PROPERTIES = [
         "longitude": 76.7916,
         "status": "Available",
         "estimated_value": 85000000.0,
-        "image_url": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-52.jpg"
     },
 
     # --- SECTOR 10: CAPITAL GROWTH PLOTS (4) ---
@@ -1019,7 +1019,7 @@ SECTOR_PROPERTIES = [
         "longitude": 78.4294,
         "status": "Available",
         "estimated_value": 25200000.0,
-        "image_url": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-53.jpg"
     },
     {
         "name": "Devanahalli Aerospace Park Plot #74",
@@ -1044,7 +1044,7 @@ SECTOR_PROPERTIES = [
         "longitude": 77.7137,
         "status": "Available",
         "estimated_value": 21000000.0,
-        "image_url": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-54.jpg"
     },
     {
         "name": "Navi Mumbai Ulwe International Airport Plot #29",
@@ -1069,7 +1069,7 @@ SECTOR_PROPERTIES = [
         "longitude": 73.0281,
         "status": "Available",
         "estimated_value": 42500000.0,
-        "image_url": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-55.jpg"
     },
     {
         "name": "Lucknow Gomti Nagar Extension Plot #11",
@@ -1094,14 +1094,73 @@ SECTOR_PROPERTIES = [
         "longitude": 81.0079,
         "status": "Available",
         "estimated_value": 24000000.0,
-        "image_url": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80"
+        "image_url": "/property-photos/prop-56.jpg"
     }
 ]
 
 
+UNIQUE_PHOTO_BY_NAME = {
+    "highline horizon 4 bhk sky duplex": "/property-photos/prop-01.jpg",
+    "the worli sea face signature villa": "/property-photos/prop-02.jpg",
+    "emerald heights 3 bhk luxury flat": "/property-photos/prop-03.jpg",
+    "cyber gateway prime executive floor": "/property-photos/prop-04.jpg",
+    "the malabar hill classical colonial estate": "/property-photos/prop-05.jpg",
+    "pali hill architectural sanctuary": "/property-photos/prop-06.jpg",
+    "jubilee hills private hilltop compound": "/property-photos/prop-07.jpg",
+    "dlf magnolias signature golf villa": "/property-photos/prop-08.jpg",
+    "leelavathi homes": "/property-photos/prop-11.jpg",
+    "sri srinivasa nilayam independent house": "/property-photos/prop-12.jpg",
+    "amaravati capital palms residential plot #42": "/property-photos/prop-13.jpg",
+    "alibaug mandwa beachfront cedar villa": "/property-photos/prop-14.jpg",
+    "anjuna cliffside infinity ocean villa": "/property-photos/prop-15.jpg",
+    "ecr neelankarai ocean promenade villa": "/property-photos/prop-16.jpg",
+    "marine drive backwater harbor villa": "/property-photos/prop-17.jpg",
+    "rushikonda sea breeze ridge villa": "/property-photos/prop-18.jpg",
+    "hussain sagar lakefront sky penthouse": "/property-photos/prop-19.jpg",
+    "ulsoor lakeview crown sky duplex": "/property-photos/prop-20.jpg",
+    "upper lakefront crest residence": "/property-photos/prop-21.jpg",
+    "sukhna lakefront promenade duplex": "/property-photos/prop-22.jpg",
+    "prestige golfshire fairway manor": "/property-photos/prop-23.jpg",
+    "oxford golf greens fairway villa": "/property-photos/prop-24.jpg",
+    "jaypee greens championship golf estate": "/property-photos/prop-25.jpg",
+    "boulder hills fairway pavilion": "/property-photos/prop-26.jpg",
+    "banjara hills road 12 granite manor": "/property-photos/prop-27.jpg",
+    "lonavala valley rim basalt villa": "/property-photos/prop-28.jpg",
+    "yercaud servarayan granite ridge home": "/property-photos/prop-29.jpg",
+    "whitefield palm meadows bamboo sanctuary": "/property-photos/prop-30.jpg",
+    "koregaon park bamboo grove residence": "/property-photos/prop-31.jpg",
+    "vasant vihar courtyard garden retreat": "/property-photos/prop-32.jpg",
+    "boat club road botanical sanctuary": "/property-photos/prop-33.jpg",
+    "udaipur pichola heritage sandstone haveli": "/property-photos/prop-34.jpg",
+    "jaipur civil lines pink sandstone courtyard": "/property-photos/prop-35.jpg",
+    "pondicherry white town french colonial villa": "/property-photos/prop-36.jpg",
+    "fort kochi dutch heritage courtyard manor": "/property-photos/prop-37.jpg",
+    "lutyens golf links classical heritage estate": "/property-photos/prop-38.jpg",
+    "whitefield itpb corporate executive wing": "/property-photos/prop-39.jpg",
+    "dlf cyber city executive tech plate": "/property-photos/prop-40.jpg",
+    "gift city fintech tower executive suite": "/property-photos/prop-41.jpg",
+    "omr tidel corridor corporate floor": "/property-photos/prop-42.jpg",
+    "koramangala 4th block atrium apartment": "/property-photos/prop-43.jpg",
+    "lower parel skycrest tower residence": "/property-photos/prop-44.jpg",
+    "adyar banyan avenue boutique flat": "/property-photos/prop-45.jpg",
+    "ballygunge park urban canopy flat": "/property-photos/prop-46.jpg",
+    "satellite boulevard corner 3 bhk flat": "/property-photos/prop-47.jpg",
+    "vidyanagar campus lane independent house": "/property-photos/prop-48.jpg",
+    "benz circle central independent residence": "/property-photos/prop-49.jpg",
+    "tirupati svu campus foothills house": "/property-photos/prop-50.jpg",
+    "gokulam park lane courtyard house": "/property-photos/prop-51.jpg",
+    "chandigarh sector 9 veranda house": "/property-photos/prop-52.jpg",
+    "shamshabad aerocity growth plot #18": "/property-photos/prop-53.jpg",
+    "devanahalli aerospace park plot #74": "/property-photos/prop-54.jpg",
+    "navi mumbai ulwe international airport plot #29": "/property-photos/prop-55.jpg",
+    "lucknow gomti nagar extension plot #11": "/property-photos/prop-56.jpg"
+}
+
+
 def seed_sector_properties(owner_id: int = 3) -> int:
     """
-    Idempotently seeds additional sector-diverse properties up to 50 total properties.
+    Idempotently seeds additional sector-diverse properties up to 50+ total properties,
+    and ensures all seeded property image URLs map to their unique photo assets.
     """
     existing = repo.list_properties()
     existing_names = {p.get("name", "").strip().lower() for p in existing}
@@ -1112,5 +1171,17 @@ def seed_sector_properties(owner_id: int = 3) -> int:
             continue
         repo.create_property(item, owner_id=owner_id)
         inserted += 1
+
+    # Sync unique image_url values on any existing rows matching curated names
+    from backend.app.database.db import get_connection
+    conn = get_connection()
+    cur = conn.cursor()
+    for p in existing:
+        pname = (p.get("name") or "").strip().lower()
+        target_url = UNIQUE_PHOTO_BY_NAME.get(pname)
+        if target_url and p.get("image_url") != target_url:
+            cur.execute("UPDATE properties SET image_url = ? WHERE id = ?", (target_url, p["id"]))
+    conn.commit()
+    conn.close()
 
     return inserted

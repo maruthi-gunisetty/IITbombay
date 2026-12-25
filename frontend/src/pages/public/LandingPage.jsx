@@ -128,7 +128,7 @@ const FALLBACK_PROPERTIES = [
     carpet_area_sqft: 2180,
     estimated_value: 74500000,
     status: 'Available',
-    image_url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80'
+    image_url: '/property-photos/prop-01.jpg'
   },
   {
     id: 2,
@@ -143,7 +143,7 @@ const FALLBACK_PROPERTIES = [
     carpet_area_sqft: 4950,
     estimated_value: 265000000,
     status: 'Available',
-    image_url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80'
+    image_url: '/property-photos/prop-08.jpg'
   },
   {
     id: 3,
@@ -158,7 +158,7 @@ const FALLBACK_PROPERTIES = [
     carpet_area_sqft: 6700,
     estimated_value: 320000000,
     status: 'Available',
-    image_url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80'
+    image_url: '/property-photos/prop-07.jpg'
   },
   {
     id: 4,
@@ -173,7 +173,7 @@ const FALLBACK_PROPERTIES = [
     carpet_area_sqft: 4800,
     estimated_value: 185000000,
     status: 'Available',
-    image_url: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=900&q=80'
+    image_url: '/property-photos/prop-14.jpg'
   },
   {
     id: 5,
@@ -188,7 +188,7 @@ const FALLBACK_PROPERTIES = [
     carpet_area_sqft: 3350,
     estimated_value: 112000000,
     status: 'Available',
-    image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80'
+    image_url: '/property-photos/prop-51.jpg'
   },
   {
     id: 6,
@@ -203,7 +203,7 @@ const FALLBACK_PROPERTIES = [
     carpet_area_sqft: 1680,
     estimated_value: 24500000,
     status: 'Available',
-    image_url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80'
+    image_url: '/property-photos/prop-43.jpg'
   }
 ];
 
