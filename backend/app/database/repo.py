@@ -1044,4 +1044,130 @@ class Repository:
                     row[field] = {} if field == "extracted_fields" else []
         return row
 
+    # Real-World Leads, Site Visits & Offers
+    @staticmethod
+    def create_property_lead(data: Dict[str, Any]) -> Dict[str, Any]:
+        conn = get_connection()
+        c = conn.cursor()
+        now = datetime.utcnow().isoformat()
+        c.execute("""
+            INSERT INTO property_leads (
+                confirmation_code, property_id, property_name, owner_id, buyer_user_id,
+                full_name, email, phone, inquiry_type, preferred_date, offer_amount,
+                message, status, officer_notes, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            data["confirmation_code"],
+            data.get("property_id"),
+            data.get("property_name"),
+            data.get("owner_id"),
+            data.get("buyer_user_id"),
+            data["full_name"],
+            data["email"],
+            data.get("phone"),
+            data.get("inquiry_type", "Tour Booking"),
+            data.get("preferred_date"),
+            data.get("offer_amount"),
+            data.get("message"),
+            data.get("status", "New"),
+            data.get("officer_notes"),
+            now, now
+        ))
+        lead_id = c.lastrowid
+        conn.commit()
+        c.execute("SELECT * FROM property_leads WHERE id = ?", (lead_id,))
+        row = c.fetchone()
+        conn.close()
+        return row
+
+    @staticmethod
+    def list_property_leads(user_id: Optional[int] = None, account_type: Optional[str] = None, status: Optional[str] = None) -> List[Dict[str, Any]]:
+        conn = get_connection()
+        c = conn.cursor()
+        query = """
+            SELECT l.*, p.city AS property_city, p.locality AS property_locality,
+                   p.estimated_value AS property_value, p.image_url AS property_image_url
+            FROM property_leads l
+            LEFT JOIN properties p ON l.property_id = p.id
+            WHERE 1=1
+        """
+        params: List[Any] = []
+        if account_type == "Customer" and user_id is not None:
+            query += " AND (l.owner_id = ? OR l.buyer_user_id = ?)"
+            params.extend([user_id, user_id])
+        if status and status != "All":
+            query += " AND l.status = ?"
+            params.append(status)
+        query += " ORDER BY l.id DESC"
+        c.execute(query, tuple(params))
+        rows = c.fetchall()
+        conn.close()
+        return rows
+
+    @staticmethod
+    def get_property_lead(lead_id: int) -> Optional[Dict[str, Any]]:
+        conn = get_connection()
+        c = conn.cursor()
+        c.execute("SELECT * FROM property_leads WHERE id = ?", (lead_id,))
+        row = c.fetchone()
+        conn.close()
+        return row
+
+    @staticmethod
+    def update_property_lead(lead_id: int, status: Optional[str] = None, officer_notes: Optional[str] = None, preferred_date: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        conn = get_connection()
+        c = conn.cursor()
+        existing = Repository.get_property_lead(lead_id)
+        if not existing:
+            conn.close()
+            return None
+        now = datetime.utcnow().isoformat()
+        c.execute("""
+            UPDATE property_leads
+            SET status = ?, officer_notes = ?, preferred_date = ?, updated_at = ?
+            WHERE id = ?
+        """, (
+            status if status is not None else existing.get("status", "New"),
+            officer_notes if officer_notes is not None else existing.get("officer_notes"),
+            preferred_date if preferred_date is not None else existing.get("preferred_date"),
+            now,
+            lead_id
+        ))
+        conn.commit()
+        c.execute("SELECT * FROM property_leads WHERE id = ?", (lead_id,))
+        row = c.fetchone()
+        conn.close()
+        return row
+
+    # Persistent Shortlist
+    @staticmethod
+    def list_shortlist_ids(user_id: int) -> List[int]:
+        conn = get_connection()
+        c = conn.cursor()
+        c.execute("SELECT property_id FROM saved_shortlist WHERE user_id = ? ORDER BY id DESC", (user_id,))
+        rows = c.fetchall()
+        conn.close()
+        return [int(r["property_id"]) for r in rows]
+
+    @staticmethod
+    def add_to_shortlist(user_id: int, property_id: int) -> List[int]:
+        conn = get_connection()
+        c = conn.cursor()
+        c.execute("SELECT id FROM saved_shortlist WHERE user_id = ? AND property_id = ?", (user_id, property_id))
+        if not c.fetchone():
+            now = datetime.utcnow().isoformat()
+            c.execute("INSERT INTO saved_shortlist (user_id, property_id, created_at) VALUES (?, ?, ?)", (user_id, property_id, now))
+            conn.commit()
+        conn.close()
+        return Repository.list_shortlist_ids(user_id)
+
+    @staticmethod
+    def remove_from_shortlist(user_id: int, property_id: int) -> List[int]:
+        conn = get_connection()
+        c = conn.cursor()
+        c.execute("DELETE FROM saved_shortlist WHERE user_id = ? AND property_id = ?", (user_id, property_id))
+        conn.commit()
+        conn.close()
+        return Repository.list_shortlist_ids(user_id)
+
 repo = Repository()

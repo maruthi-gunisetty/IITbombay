@@ -23,6 +23,9 @@ import { getPropertyFallbackImage } from '../../utils/propertyImages';
 import { detectPropertyArchetype } from '../../utils/threeArchitectures';
 import { getPropertyArchitecturalProfile } from '../../utils/propertyProfiles';
 import Property3DViewerModal from '../../components/properties/Property3DViewerModal';
+import ClosingCostCalculator from '../../components/properties/ClosingCostCalculator';
+import { formatINR } from '../../utils/stampDuty';
+import { useAuth } from '../../context/AuthContext';
 import AreaIntelligenceTab from '../../components/transparency/AreaIntelligenceTab';
 import BlueprintFloorPlanTab from '../../components/transparency/BlueprintFloorPlanTab';
 import ReraVerificationTab from '../../components/transparency/ReraVerificationTab';
@@ -33,10 +36,18 @@ import AskVestoraAIModal from '../../components/transparency/AskVestoraAIModal';
 export default function PropertyDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { user } = useAuth();
 
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isSaved, setIsSaved] = useState(false);
+  const [savedIds, setSavedIds] = useState(() => {
+    try {
+      const raw = localStorage.getItem('vestora_saved_ids');
+      return raw ? JSON.parse(raw) : [1, 2, 5];
+    } catch {
+      return [1, 2, 5];
+    }
+  });
   const [activePhoto, setActivePhoto] = useState(0);
   const [show3DModal, setShow3DModal] = useState(false);
   const [showAiModal, setShowAiModal] = useState(false);
@@ -46,16 +57,19 @@ export default function PropertyDetailPage() {
   const [loadingTransparency, setLoadingTransparency] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
 
-  // Tour Booking Modal State
+  // Tour & Offer Booking Modal State
   const [showTourModal, setShowTourModal] = useState(false);
+  const [inquiryMode, setInquiryMode] = useState('Private Property Tour');
   const [tourForm, setTourForm] = useState({
     name: '',
     email: '',
     phone: '',
     date: '',
+    offerAmount: '',
     notes: ''
   });
   const [tourStatus, setTourStatus] = useState('');
+  const [tourRefCode, setTourRefCode] = useState('');
 
   // Interactive Mortgage Calculator State
   const [loanAmount, setLoanAmount] = useState(15000000);
@@ -152,6 +166,52 @@ export default function PropertyDetailPage() {
     fetchPropertyDetail();
   }, [id]);
 
+  useEffect(() => {
+    if (user) {
+      setTourForm((prev) => ({
+        ...prev,
+        name: prev.name || user.full_name || '',
+        email: prev.email || user.email || '',
+        phone: prev.phone || user.phone_number || ''
+      }));
+      propertiesAPI
+        .getShortlist()
+        .then((res) => {
+          if (Array.isArray(res.data?.property_ids)) {
+            setSavedIds(res.data.property_ids);
+            localStorage.setItem('vestora_saved_ids', JSON.stringify(res.data.property_ids));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [user]);
+
+  const isSaved = property ? savedIds.includes(property.id) : false;
+
+  const handleToggleSave = async () => {
+    if (!property?.id) return;
+    const currentlySaved = savedIds.includes(property.id);
+    const nextLocal = currentlySaved
+      ? savedIds.filter((pid) => pid !== property.id)
+      : [property.id, ...savedIds];
+    setSavedIds(nextLocal);
+    localStorage.setItem('vestora_saved_ids', JSON.stringify(nextLocal));
+
+    if (user) {
+      try {
+        const res = currentlySaved
+          ? await propertiesAPI.removeFromShortlist(property.id)
+          : await propertiesAPI.addToShortlist(property.id);
+        if (Array.isArray(res.data?.property_ids)) {
+          setSavedIds(res.data.property_ids);
+          localStorage.setItem('vestora_saved_ids', JSON.stringify(res.data.property_ids));
+        }
+      } catch (err) {
+        console.warn('Shortlist sync warning:', err);
+      }
+    }
+  };
+
   // Dynamic EMI Calculation
   const monthlyRate = interestRate / 100 / 12;
   const numMonths = tenureYears * 12;
@@ -167,21 +227,23 @@ export default function PropertyDetailPage() {
     e.preventDefault();
     setTourStatus('submitting');
     try {
-      await propertiesAPI.inquire({
+      const res = await propertiesAPI.inquire({
         property_id: property?.id,
         property_name: property?.name,
         full_name: tourForm.name,
         email: tourForm.email,
         phone: tourForm.phone,
         preferred_date: tourForm.date,
+        offer_amount: inquiryMode === 'Buyer Offer' && tourForm.offerAmount ? Number(tourForm.offerAmount) : undefined,
         message: tourForm.notes,
-        inquiry_type: 'Private Property Tour'
+        inquiry_type: inquiryMode
       });
+      setTourRefCode(res.data?.confirmation_code || '');
       setTourStatus('success');
       setTimeout(() => {
         setShowTourModal(false);
         setTourStatus('');
-      }, 3000);
+      }, 3200);
     } catch (err) {
       console.error('Tour booking error:', err);
       setTourStatus('error');
@@ -214,10 +276,7 @@ export default function PropertyDetailPage() {
     'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80'
   ];
 
-  const priceDisplay =
-    property.estimated_value > 10000000
-      ? `INR ${(property.estimated_value / 10000000).toFixed(2)} Cr`
-      : `$${(property.estimated_value || 0).toLocaleString()}`;
+  const priceDisplay = formatINR(property.estimated_value || 0);
 
   const pricePerSqFt = property.built_up_area_sqft
     ? Math.round(property.estimated_value / property.built_up_area_sqft)
@@ -250,7 +309,7 @@ export default function PropertyDetailPage() {
 
   return (
     <div className="bg-[#0B0E14] text-white min-h-screen flex flex-col font-body-md antialiased selection:bg-emerald-600 selection:text-white">
-      <HavenNavbar />
+      <HavenNavbar savedCount={savedIds.length} />
 
       <main className="flex-1 w-full">
         {/* Breadcrumb & Navigation Action Bar */}
@@ -282,7 +341,7 @@ export default function PropertyDetailPage() {
 
             <div className="flex items-center gap-4">
               <button
-                onClick={() => setIsSaved(!isSaved)}
+                onClick={handleToggleSave}
                 className="flex items-center gap-1.5 hover:text-red-400 transition-colors cursor-pointer"
               >
                 <span className={`material-symbols-outlined text-[16px] ${isSaved ? 'text-red-400' : ''}`}>
@@ -556,6 +615,9 @@ export default function PropertyDetailPage() {
                     </div>
                   )}
 
+                  {/* Stamp Duty, GST & On-Road Closing Cost Calculator */}
+                  <ClosingCostCalculator property={property} />
+
                   {/* Neighborhood Telemetry */}
                   <div className="bg-[#11141B] p-6 rounded-2xl border border-[#1E2634] shadow-xl flex flex-col gap-4">
                     <h3 className="text-lg text-white font-semibold">
@@ -790,11 +852,29 @@ export default function PropertyDetailPage() {
 
                 <div className="flex flex-col gap-2.5">
                   <button
-                    onClick={() => setShowTourModal(true)}
+                    onClick={() => {
+                      setInquiryMode('Private Property Tour');
+                      setShowTourModal(true);
+                    }}
                     className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-lg shadow-emerald-900/30 cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[18px]">calendar_month</span>
                     Schedule Private Viewing
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setInquiryMode('Buyer Offer');
+                      setTourForm((prev) => ({
+                        ...prev,
+                        offerAmount: prev.offerAmount || String(Math.round((property.estimated_value || 10000000) * 0.96))
+                      }));
+                      setShowTourModal(true);
+                    }}
+                    className="w-full py-3 bg-white hover:bg-gray-100 text-[#111111] rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">gavel</span>
+                    Submit Formal Offer
                   </button>
 
                   <button
@@ -842,9 +922,7 @@ export default function PropertyDetailPage() {
                   <div className="flex justify-between text-xs mb-1.5">
                     <span className="text-gray-400">Loan Principal</span>
                     <span className="font-bold text-emerald-400">
-                      {loanAmount > 10000000
-                        ? `INR ${(loanAmount / 10000000).toFixed(2)} Cr`
-                        : `$${loanAmount.toLocaleString()}`}
+                      {formatINR(loanAmount)}
                     </span>
                   </div>
                   <input
@@ -887,9 +965,7 @@ export default function PropertyDetailPage() {
                   <div>
                     <p className="text-[10px] text-gray-400 uppercase font-bold">Estimated Monthly Debt Service</p>
                     <p className="text-xl font-bold text-emerald-400">
-                      {monthlyPayment > 100000
-                        ? `INR ${(monthlyPayment / 100000).toFixed(2)} Lakh`
-                        : `$${monthlyPayment.toLocaleString()}`}{' '}
+                      {formatINR(monthlyPayment)}{' '}
                       <span className="text-xs text-gray-400 font-normal">/ mo</span>
                     </p>
                   </div>
@@ -917,17 +993,24 @@ export default function PropertyDetailPage() {
               </button>
 
               <h3 className="text-xl text-white font-semibold mb-1">
-                Schedule a Private Residence Viewing
+                {inquiryMode === 'Buyer Offer' ? 'Submit Non-Binding Acquisition Offer' : 'Schedule a Private Residence Viewing'}
               </h3>
               <p className="text-xs text-gray-400 mb-4">
-                Private escorted tour of {property.name}. An advisor will review discretion protocols prior to access.
+                {inquiryMode === 'Buyer Offer'
+                  ? `Record an official buyer offer for ${property.name}. Seller and advisory officer will review terms directly.`
+                  : `Private escorted tour of ${property.name}. An advisor will review discretion protocols prior to access.`}
               </p>
 
               {tourStatus === 'success' ? (
                 <div className="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500 text-center">
                   <span className="material-symbols-outlined text-[36px] text-emerald-400">check_circle</span>
-                  <p className="text-sm font-bold text-white mt-2">Private Tour Requested</p>
-                  <p className="text-xs text-gray-400 mt-1">Our private client desk has logged your mandate and will contact you directly.</p>
+                  <p className="text-sm font-bold text-white mt-2">
+                    {inquiryMode === 'Buyer Offer' ? 'Offer Logged with Owner & Advisory Desk' : 'Private Tour Requested'}
+                  </p>
+                  {tourRefCode && (
+                    <p className="text-[11px] font-mono text-emerald-300 mt-1">Reference: {tourRefCode}</p>
+                  )}
+                  <p className="text-xs text-gray-400 mt-1">Manage or track this request in Dashboard &rarr; Leads &amp; Site Visits.</p>
                 </div>
               ) : (
                 <form onSubmit={handleBookTour} className="flex flex-col gap-3">
@@ -967,8 +1050,27 @@ export default function PropertyDetailPage() {
                     </div>
                   </div>
 
+                  {inquiryMode === 'Buyer Offer' && (
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase text-gray-300 mb-1">
+                        Offer Amount (INR)
+                      </label>
+                      <input
+                        type="number"
+                        required
+                        min="100000"
+                        value={tourForm.offerAmount}
+                        onChange={(e) => setTourForm({ ...tourForm, offerAmount: e.target.value })}
+                        placeholder="e.g. 24000000"
+                        className="w-full bg-[#161B24] px-3.5 py-2 rounded-lg border border-[#232B38] text-xs text-white outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  )}
+
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-gray-300 mb-1">Preferred Viewing Date</label>
+                    <label className="block text-[11px] font-bold uppercase text-gray-300 mb-1">
+                      {inquiryMode === 'Buyer Offer' ? 'Preferred Closing / Possession Date' : 'Preferred Viewing Date'}
+                    </label>
                     <input
                       type="date"
                       required
@@ -994,7 +1096,11 @@ export default function PropertyDetailPage() {
                     disabled={tourStatus === 'submitting'}
                     className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md cursor-pointer mt-2"
                   >
-                    {tourStatus === 'submitting' ? 'Transmitting Mandate...' : 'Confirm Private Tour Booking'}
+                    {tourStatus === 'submitting'
+                      ? 'Transmitting Mandate...'
+                      : inquiryMode === 'Buyer Offer'
+                      ? 'Submit Official Buyer Offer'
+                      : 'Confirm Private Tour Booking'}
                   </button>
                 </form>
               )}

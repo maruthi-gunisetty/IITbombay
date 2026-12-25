@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Building2, Calculator, Landmark, ShieldAlert,
   FileText, AlertTriangle, MapPin, TrendingUp, FileCheck2,
   Bell, Bot, Users, History, Scale, Settings, HelpCircle,
-  LogOut, ChevronLeft, ChevronRight, Home
+  LogOut, ChevronLeft, ChevronRight, Home, CalendarClock
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -118,6 +118,10 @@ const Sidebar = () => {
         <NavLink to="/dashboard/reports" className={linkClass} title="Reports & Dossiers">
           <FileCheck2 className="w-4 h-4 flex-shrink-0" />
           {!collapsed && <span>Reports &amp; Dossiers</span>}
+        </NavLink>
+        <NavLink to="/dashboard/leads" className={linkClass} title="Leads & Site Visits">
+          <CalendarClock className="w-4 h-4 flex-shrink-0" />
+          {!collapsed && <span>Leads &amp; Site Visits</span>}
         </NavLink>
         <NavLink to="/dashboard/notifications" className={linkClass} title="Notifications">
           <Bell className="w-4 h-4 flex-shrink-0" />

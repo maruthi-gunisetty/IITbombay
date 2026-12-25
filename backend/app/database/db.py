@@ -492,6 +492,45 @@ def init_db():
     )
     """)
 
+    # Real-World Buyer Leads, Site Visits & Offers table
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS property_leads (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        confirmation_code TEXT UNIQUE NOT NULL,
+        property_id INTEGER,
+        property_name TEXT,
+        owner_id INTEGER,
+        buyer_user_id INTEGER,
+        full_name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        phone TEXT,
+        inquiry_type TEXT NOT NULL DEFAULT 'Tour Booking',
+        preferred_date TEXT,
+        offer_amount REAL,
+        message TEXT,
+        status TEXT NOT NULL DEFAULT 'New',
+        officer_notes TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE SET NULL,
+        FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL,
+        FOREIGN KEY (buyer_user_id) REFERENCES users(id) ON DELETE SET NULL
+    )
+    """)
+
+    # Persistent User Saved Shortlist table
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS saved_shortlist (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        property_id INTEGER NOT NULL,
+        created_at TEXT NOT NULL,
+        UNIQUE(user_id, property_id),
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+        FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE CASCADE
+    )
+    """)
+
     conn.commit()
     conn.close()
 

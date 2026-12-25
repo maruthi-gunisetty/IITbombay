@@ -48,6 +48,14 @@ export const propertiesAPI = {
   create: (data) => api.post('/properties', data),
   delete: (id) => api.delete(`/properties/${id}`),
   inquire: (data) => api.post('/properties/inquire', data),
+  getShortlist: () => api.get('/properties/shortlist'),
+  addToShortlist: (propertyId) => api.post(`/properties/shortlist/${propertyId}`),
+  removeFromShortlist: (propertyId) => api.delete(`/properties/shortlist/${propertyId}`),
+  listLeads: (params) => api.get('/properties/leads', { params }),
+  updateLead: (leadId, data) => api.patch(`/properties/leads/${leadId}`, data),
+  uploadPhoto: (formData) => api.post('/properties/upload-photo', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  }),
 };
 
 export const transparencyAPI = {

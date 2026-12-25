@@ -12,6 +12,7 @@ import CashflowPortal from './pages/cashflow/CashflowPortal';
 import LandingPage from './pages/public/LandingPage';
 import PropertyCatalogPage from './pages/properties/PropertyCatalogPage';
 import PropertyDetailPage from './pages/properties/PropertyDetailPage';
+import ListPropertyPage from './pages/properties/ListPropertyPage';
 import AdvisorValuationPage from './pages/valuation/AdvisorValuationPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
@@ -28,6 +29,7 @@ import FraudDetectionWorkspace from './pages/fraud/FraudDetectionWorkspace';
 import LocationIntelligence from './pages/location/LocationIntelligence';
 import MarketAnalytics from './pages/market/MarketAnalytics';
 import ReportsWorkspace from './pages/reports/ReportsWorkspace';
+import LeadsWorkspace from './pages/leads/LeadsWorkspace';
 import NotificationCenter from './pages/notifications/NotificationCenter';
 import AIChatPage from './pages/dashboard/AIChatPage';
 import AdminPanel from './pages/admin/AdminPanel';
@@ -57,6 +59,7 @@ const AppRoutes = () => {
       <Route path="/" element={<LandingPage />} />
       <Route path="/catalog" element={<PropertyCatalogPage />} />
       <Route path="/properties" element={<PropertyCatalogPage />} />
+      <Route path="/list-property" element={<ListPropertyPage />} />
       <Route path="/property/:id" element={<PropertyDetailPage />} />
       <Route path="/cashflow" element={<CashflowPortal defaultScreen="retail_kirana_dashboard" />} />
       <Route path="/properties/:id" element={<PropertyDetailPage />} />
@@ -85,6 +88,7 @@ const AppRoutes = () => {
         <Route path="location" element={<LocationIntelligence />} />
         <Route path="market" element={<MarketAnalytics />} />
         <Route path="reports" element={<ReportsWorkspace />} />
+        <Route path="leads" element={<LeadsWorkspace />} />
         <Route path="notifications" element={<NotificationCenter />} />
         <Route path="ai-chat" element={<AIChatPage />} />
         <Route path="admin/users" element={<AdminPanel />} />

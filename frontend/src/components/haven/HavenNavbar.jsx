@@ -84,7 +84,7 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
             </Link>
 
             <Link
-              to={user ? "/dashboard/properties" : "/login"}
+              to="/list-property"
               className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#111111] text-white text-[12px] font-medium hover:bg-[#262626] transition-all"
             >
               List Property
@@ -203,6 +203,14 @@ export default function HavenNavbar({ savedCount = 4, onOpenSaved, onOpenSearch 
               </Link>
             ))}
             <div className="border-t border-[#EAEAEA] pt-4 flex flex-col gap-3">
+              <Link
+                to="/list-property"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 text-sm text-[#111111] font-semibold"
+              >
+                <span className="material-symbols-outlined text-[20px] text-[#111111]">add_home</span>
+                List Your Property
+              </Link>
               <Link
                 to="/catalog?filter=saved"
                 onClick={() => setMobileMenuOpen(false)}

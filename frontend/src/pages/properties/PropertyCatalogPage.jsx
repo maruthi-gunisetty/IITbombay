@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Compass } from 'lucide-react';
+import { Compass, Scale } from 'lucide-react';
 import HavenNavbar from '../../components/haven/HavenNavbar';
 import HavenFooter from '../../components/haven/HavenFooter';
 import { propertiesAPI } from '../../services/api';
 import { supabase, isSupabaseConfigured } from '../../services/supabaseClient';
+import { useAuth } from '../../context/AuthContext';
 import PropertyImage from '../../components/common/PropertyImage';
 import Property3DViewerModal from '../../components/properties/Property3DViewerModal';
+import CatalogMapView from '../../components/properties/CatalogMapView';
+import PropertyCompareModal from '../../components/properties/PropertyCompareModal';
 
 export default function PropertyCatalogPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { user } = useAuth();
 
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,7 +28,16 @@ export default function PropertyCatalogPage() {
   const [minBeds, setMinBeds] = useState(searchParams.get('beds') || 'any');
   const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState('grid');
-  const [savedProperties, setSavedProperties] = useState([1, 2, 5]);
+  const [savedProperties, setSavedProperties] = useState(() => {
+    try {
+      const raw = localStorage.getItem('vestora_saved_ids');
+      return raw ? JSON.parse(raw) : [1, 2, 5];
+    } catch {
+      return [1, 2, 5];
+    }
+  });
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
   const [inquiryEmail, setInquiryEmail] = useState('');
   const [inquiryNotes, setInquiryNotes] = useState('');
   const [inquirySent, setInquirySent] = useState(false);
@@ -66,15 +79,56 @@ export default function PropertyCatalogPage() {
     fetchProperties();
   }, []);
 
-  const toggleSave = (e, id) => {
+  useEffect(() => {
+    if (user) {
+      propertiesAPI
+        .getShortlist()
+        .then((res) => {
+          if (Array.isArray(res.data?.property_ids)) {
+            setSavedProperties(res.data.property_ids);
+            localStorage.setItem('vestora_saved_ids', JSON.stringify(res.data.property_ids));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [user]);
+
+  const toggleSave = async (e, id) => {
     e.preventDefault();
     e.stopPropagation();
-    if (savedProperties.includes(id)) {
-      setSavedProperties(savedProperties.filter((p) => p !== id));
-    } else {
-      setSavedProperties([...savedProperties, id]);
+    const currentlySaved = savedProperties.includes(id);
+    const next = currentlySaved
+      ? savedProperties.filter((p) => p !== id)
+      : [id, ...savedProperties];
+    setSavedProperties(next);
+    localStorage.setItem('vestora_saved_ids', JSON.stringify(next));
+
+    if (user) {
+      try {
+        const res = currentlySaved
+          ? await propertiesAPI.removeFromShortlist(id)
+          : await propertiesAPI.addToShortlist(id);
+        if (Array.isArray(res.data?.property_ids)) {
+          setSavedProperties(res.data.property_ids);
+          localStorage.setItem('vestora_saved_ids', JSON.stringify(res.data.property_ids));
+        }
+      } catch (err) {
+        console.warn('Shortlist sync fallback:', err);
+      }
     }
   };
+
+  const toggleCompare = (e, id) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((item) => item !== id);
+      if (prev.length >= 3) return [...prev.slice(1), id];
+      return [...prev, id];
+    });
+  };
+
+  const compareProperties = properties.filter((p) => compareIds.includes(p.id));
 
   const handleInquiry = async (e) => {
     e.preventDefault();
@@ -316,52 +370,7 @@ export default function PropertyCatalogPage() {
                 <p className="text-sm font-medium text-[#111111]">Loading verified property registry...</p>
               </div>
             ) : viewMode === 'map' ? (
-              <div className="w-full bg-white rounded-2xl border border-[#EAEAEA] p-4 flex flex-col gap-4">
-                <div className="h-[520px] w-full rounded-xl bg-[#F7F7F7] relative overflow-hidden flex items-center justify-center border border-[#EAEAEA]">
-                  <iframe
-                    title="Property Map Location"
-                    className="w-full h-full border-0"
-                    src="https://www.openstreetmap.org/export/embed.html?bbox=72.75%2C18.88%2C73.02%2C19.22&amp;layer=mapnik"
-                  />
-                  <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md p-4 rounded-xl shadow-lg border border-[#EAEAEA] max-w-xs text-xs">
-                    <p className="font-semibold text-[#111111] flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[18px]">satellite_alt</span>
-                      GIS Location Telemetry
-                    </p>
-                    <p className="text-[#525252] mt-1">
-                      {filteredProperties.length} Verified properties indexed.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {filteredProperties.slice(0, 3).map((p) => (
-                    <Link
-                      key={p.id}
-                      to={`/property/${p.id}`}
-                      className="flex items-center gap-3 p-3.5 rounded-xl bg-[#F7F7F7] border border-[#EAEAEA] hover:border-[#111111] transition-colors group"
-                    >
-                      <div className="w-20 h-16 rounded-lg overflow-hidden flex-shrink-0 border border-[#EAEAEA]">
-                        <PropertyImage
-                          src={p.image_url}
-                          alt={p.name}
-                          propertyType={p.property_type}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-[#111111] truncate">{p.name}</p>
-                        <p className="text-[11px] text-[#737373] truncate">{p.locality}, {p.city}</p>
-                        <p className="text-xs font-semibold text-[#111111] mt-0.5">
-                          {p.estimated_value >= 10000000
-                            ? `INR ${(p.estimated_value / 10000000).toFixed(2)} Cr`
-                            : `INR ${((p.estimated_value || 0) / 100000).toFixed(2)} L`}
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <CatalogMapView properties={filteredProperties} />
             ) : filteredProperties.length === 0 ? (
               <div className="py-24 text-center bg-white rounded-2xl border border-[#EAEAEA] p-8">
                 <span className="material-symbols-outlined text-[48px] text-[#D4D4D8]">search_off</span>
@@ -473,8 +482,19 @@ export default function PropertyCatalogPage() {
                       </div>
 
                       {/* Card Footer */}
-                      <div className="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex items-center justify-between">
-                        <span className="text-[11px] font-medium text-[#10B981]">Area &amp; Legal Audit</span>
+                      <div className="px-5 py-3.5 bg-[#FAFAFA] border-t border-[#EAEAEA] flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => toggleCompare(e, p.id)}
+                          className={`px-3 py-1.5 rounded-full text-[11px] font-medium border flex items-center gap-1.5 transition-colors cursor-pointer ${
+                            compareIds.includes(p.id)
+                              ? 'bg-[#10B981] text-white border-[#10B981]'
+                              : 'bg-white text-[#525252] border-[#E5E5E5] hover:border-[#111111] hover:text-[#111111]'
+                          }`}
+                        >
+                          <Scale className="w-3.5 h-3.5" />
+                          <span>{compareIds.includes(p.id) ? 'Compared' : 'Compare'}</span>
+                        </button>
                         <Link
                           to={`/property/${p.id}`}
                           className="px-4 py-2 bg-[#111111] hover:bg-[#262626] text-white text-xs font-medium rounded-full transition-colors flex items-center gap-1"
@@ -557,6 +577,57 @@ export default function PropertyCatalogPage() {
           isOpen={!!viewer3DProperty}
           onClose={() => setViewer3DProperty(null)}
         />
+
+        {/* Side-by-Side Comparison Matrix Modal */}
+        <PropertyCompareModal
+          properties={compareProperties}
+          isOpen={compareModalOpen}
+          onClose={() => setCompareModalOpen(false)}
+          onRemove={(id) => setCompareIds((prev) => prev.filter((item) => item !== id))}
+        />
+
+        {/* Floating Sticky Compare Tray */}
+        {compareProperties.length > 0 && (
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-[#111111] text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/15 flex flex-wrap items-center gap-4 max-w-[92vw]">
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <Scale className="w-4 h-4 text-[#10B981]" />
+              <span>{compareProperties.length} / 3 Selected to Compare</span>
+            </div>
+            <div className="hidden sm:flex items-center gap-2">
+              {compareProperties.map((cp) => (
+                <span
+                  key={cp.id}
+                  className="px-2.5 py-1 rounded-full bg-white/10 text-[11px] flex items-center gap-1.5 max-w-[160px]"
+                >
+                  <span className="truncate">{cp.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCompareIds((prev) => prev.filter((i) => i !== cp.id))}
+                    className="hover:text-red-400 cursor-pointer"
+                  >
+                    &times;
+                  </button>
+                </span>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCompareIds([])}
+                className="text-[11px] text-gray-300 hover:text-white cursor-pointer"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setCompareModalOpen(true)}
+                className="px-4 py-1.5 rounded-full bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold cursor-pointer"
+              >
+                Compare Now ({compareProperties.length})
+              </button>
+            </div>
+          </div>
+        )}
       </main>
 
       <HavenFooter />
